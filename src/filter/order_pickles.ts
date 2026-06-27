@@ -1,6 +1,22 @@
-import shuffle from 'knuth-shuffle-seeded'
 import type { ILogger } from '../environment'
 import type { IPickleOrder } from './types'
+
+// Fisher-Yates shuffle with deterministic seed support
+function shuffle<T>(array: T[], seed: string): T[] {
+  let state = 0
+  for (let i = 0; i < seed.length; i++) {
+    state = ((state << 5) - state + seed.charCodeAt(i)) | 0
+  }
+
+  for (let i = array.length - 1; i > 0; i--) {
+    state = (state * 1664525 + 1013904223) >>> 0
+    const j = state % (i + 1)
+    const temp = array[i]
+    array[i] = array[j]
+    array[j] = temp
+  }
+  return array
+}
 
 // Orders the pickleIds in place - morphs input
 export function orderPickles<T = string>(
