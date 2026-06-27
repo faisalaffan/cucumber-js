@@ -35,7 +35,7 @@ export type ICreateStreamAttachment = (
 export type ICreateStreamAttachmentWithCallback = (
   data: Readable,
   mediaTypeOrOptions: string | ICreateAttachmentOptions,
-  callback: () => void
+  callback: (err?: Error) => void
 ) => void
 export type ICreateAttachment = ICreateStringAttachment &
   ICreateBufferAttachment &
@@ -62,7 +62,7 @@ export default class AttachmentManager {
   create(
     data: Buffer | Readable | string,
     mediaTypeOrOptions?: string | ICreateAttachmentOptions,
-    callback?: () => void
+    callback?: (err?: Error) => void
   ): void | Promise<void> {
     const options = normaliseOptions(mediaTypeOrOptions)
     if (Buffer.isBuffer(data)) {
@@ -118,7 +118,7 @@ export default class AttachmentManager {
     data: Readable,
     mediaType: string,
     fileName?: string,
-    callback?: () => void
+    callback?: (err?: Error) => void
   ): void | Promise<void> {
     const promise = new Promise<void>((resolve, reject) => {
       const buffers: Uint8Array[] = []
@@ -132,7 +132,9 @@ export default class AttachmentManager {
       data.on('error', reject)
     })
     if (doesHaveValue(callback)) {
-      promise.then(callback, callback)
+      promise
+        .then(() => callback())
+        .catch((err) => callback(err))
     } else {
       return promise
     }
