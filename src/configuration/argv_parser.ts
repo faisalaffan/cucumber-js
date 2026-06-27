@@ -50,11 +50,10 @@ const ArgvParser = {
   },
 
   validateCountOption(value: string, optionName: string): number {
-    const numericValue = parseInt(value, 10)
-    if (Number.isNaN(numericValue) || numericValue < 0) {
+    if (!/^\d+$/.test(value)) {
       throw new Error(`${optionName} must be a non negative integer`)
     }
-    return numericValue
+    return parseInt(value, 10)
   },
 
   validateLanguage(value: string): string {
