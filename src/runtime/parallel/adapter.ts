@@ -24,6 +24,7 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
     reject: (reason: unknown) => void
   }
   private phase?: Phase
+  private pendingError?: Error
   private readonly workers: Set<ManagedWorker> = new Set()
   private readonly running: Map<ManagedWorker, WorkerCommand> = new Map()
 
@@ -87,6 +88,14 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
         workerThread.on('error', (error) => {
           this.handleErrorFromWorker(error, worker)
         })
+        workerThread.on('exit', (exitCode) => {
+          if (exitCode !== 0) {
+            this.handleErrorFromWorker(
+              new Error(`Worker ${worker.id} exited with code ${exitCode}`),
+              worker
+            )
+          }
+        })
       }
     })
     delete this.readiness
@@ -94,6 +103,10 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
 
   async runBeforeAllHooks(): Promise<boolean> {
     const success = await new Promise<boolean>((resolve, reject) => {
+      if (this.pendingError) {
+        reject(this.pendingError)
+        return
+      }
       this.phase = new TestRunHooksPhase(resolve, reject, 'BEFOREALL_HOOKS')
       this.startPhase()
     })
@@ -103,6 +116,10 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
 
   async runTestCases(assembledTestCases: ReadonlyArray<AssembledTestCase>): Promise<boolean> {
     const success = await new Promise<boolean>((resolve, reject) => {
+      if (this.pendingError) {
+        reject(this.pendingError)
+        return
+      }
       this.phase = new TestCasesPhase(
         resolve,
         reject,
@@ -118,6 +135,10 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
 
   async runAfterAllHooks(): Promise<boolean> {
     const success = await new Promise<boolean>((resolve, reject) => {
+      if (this.pendingError) {
+        reject(this.pendingError)
+        return
+      }
       this.phase = new TestRunHooksPhase(resolve, reject, 'AFTERALL_HOOKS')
       this.startPhase()
     })
@@ -172,8 +193,16 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
 
   private handleErrorFromWorker(error: Error, worker: ManagedWorker) {
     const reason = new Error(`Error on worker ${worker.id}`, { cause: error })
-    this.readiness?.reject(reason)
-    this.phase?.reject(reason)
+    if (this.readiness) {
+      this.readiness.reject(reason)
+      this.readiness = undefined
+    }
+    if (this.phase) {
+      this.phase.reject(reason)
+    }
+    if (!this.readiness && !this.phase) {
+      this.pendingError = reason
+    }
     void this.teardown()
   }
 }
