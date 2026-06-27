@@ -93,9 +93,14 @@ function parseStep({
     }
   }
   if (doesHaveValue(testStep.pickleStepId)) {
-    out.sourceLocation = {
-      uri: pickleUri,
-      line: gherkinStepMap[pickleStep.astNodeIds[0]].location.line,
+    if (pickleStep.astNodeIds.length > 0) {
+      const gherkinStep = gherkinStepMap[pickleStep.astNodeIds[0]]
+      if (gherkinStep) {
+        out.sourceLocation = {
+          uri: pickleUri,
+          line: gherkinStep.location.line,
+        }
+      }
     }
     out.text = pickleStep.text
     if (doesHaveValue(pickleStep.argument)) {
@@ -129,11 +134,17 @@ export function parseTestCaseAttempt({
   const parsedTestCase: IParsedTestCase = {
     attempt: testCaseAttempt.attempt,
     name: pickle.name,
-    sourceLocation: {
-      uri: relativePickleUri,
-      line: gherkinScenarioLocationMap[pickle.astNodeIds[pickle.astNodeIds.length - 1]].line,
-    },
     worstTestStepResult: testCaseAttempt.worstTestStepResult,
+  }
+  if (pickle.astNodeIds.length > 0) {
+    const gherkinScenarioLocation =
+      gherkinScenarioLocationMap[pickle.astNodeIds[pickle.astNodeIds.length - 1]]
+    if (gherkinScenarioLocation) {
+      parsedTestCase.sourceLocation = {
+        uri: relativePickleUri,
+        line: gherkinScenarioLocation.line,
+      }
+    }
   }
   const parsedTestSteps: IParsedTestStep[] = []
   let isBeforeHook = true
