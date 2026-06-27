@@ -19,6 +19,23 @@ describe('testCaseScope', () => {
     }
   }
 
+  it('allows deleting properties via the proxy', async () => {
+    const customWorld = new CustomWorld({
+      attach: sinon.stub() as unknown as ICreateAttachment,
+      log: sinon.stub() as IFormatterLogFn,
+      link: sinon.stub() as (url: string) => void,
+      parameters: {},
+    })
+    const customProxy = worldProxy as CustomWorld
+
+    await runInTestCaseScope({ world: customWorld }, () => {
+      customProxy.firstNumber = 42
+      expect(customProxy.firstNumber).to.eq(42)
+      expect(delete customProxy.firstNumber).to.be.true
+      expect(customProxy.firstNumber).to.be.undefined
+    })
+  })
+
   it('provides a proxy to the world that works when running a test case', async () => {
     const customWorld = new CustomWorld({
       attach: sinon.stub() as unknown as ICreateAttachment,

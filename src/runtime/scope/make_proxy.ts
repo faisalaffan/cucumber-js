@@ -6,7 +6,7 @@ export function makeProxy<T>(getThing: () => any): T {
         return Reflect.defineProperty(getThing(), property, attributes)
       },
       deleteProperty(_, property) {
-        return Reflect.get(getThing(), property)
+        return Reflect.deleteProperty(getThing(), property)
       },
       get(_, property) {
         return Reflect.get(getThing(), property, getThing())
