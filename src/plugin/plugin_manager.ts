@@ -51,7 +51,7 @@ export class PluginManager {
 
   constructor(private readonly environment: UsableEnvironment) {}
 
-  private async registerHandler<K extends CoordinatorEventKey>(
+  private registerHandler<K extends CoordinatorEventKey>(
     event: K,
     handler: CoordinatorEventHandler<K>,
     specifier?: string
@@ -65,7 +65,7 @@ export class PluginManager {
     })
   }
 
-  private async registerTransformer<K extends CoordinatorTransformKey>(
+  private registerTransformer<K extends CoordinatorTransformKey>(
     event: K,
     transformer: CoordinatorTransformer<K>,
     specifier?: string
