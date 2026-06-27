@@ -25,8 +25,11 @@ export function parseConfiguration(
   try {
     return checkSchema(definition)
   } catch (error) {
-    throw new Error(
-      `${source} configuration value failed schema validation: ${error.errors.join(' ')}`
-    )
+    if (error.errors && Array.isArray(error.errors)) {
+      throw new Error(
+        `${source} configuration value failed schema validation: ${error.errors.join(' ')}`
+      )
+    }
+    throw error
   }
 }
