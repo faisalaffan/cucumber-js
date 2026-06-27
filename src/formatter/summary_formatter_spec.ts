@@ -208,13 +208,7 @@ describe('SummaryFormatter', () => {
 
         // Assert
         expect(output).to.eql(
-          'Warnings:\n' +
-            '\n' +
-            '1) Scenario: b (attempt 1, retried) # a.feature:2\n' +
-            `   ${figures.cross} Given a flaky step # steps.ts:21\n` +
-            '       Error: error\n' +
-            '\n' +
-            '1 scenario (1 passed)\n' +
+          '1 scenario (1 passed)\n' +
             '1 step (1 passed)\n' +
             '<duration-stat>\n'
         )
@@ -245,12 +239,6 @@ describe('SummaryFormatter', () => {
           'Failures:\n' +
             '\n' +
             '1) Scenario: b (attempt 2) # a.feature:2\n' +
-            `   ${figures.cross} Given a failing step # steps.ts:9\n` +
-            '       Error: error\n' +
-            '\n' +
-            'Warnings:\n' +
-            '\n' +
-            '1) Scenario: b (attempt 1, retried) # a.feature:2\n' +
             `   ${figures.cross} Given a failing step # steps.ts:9\n` +
             '       Error: error\n' +
             '\n' +

@@ -121,5 +121,8 @@ export default class EventDataCollector {
     this.testCaseAttemptDataMap[testCaseStartedId].worstTestStepResult =
       messages.getWorstTestStepResult(stepResults)
     this.testCaseAttemptDataMap[testCaseStartedId].willBeRetried = willBeRetried
+    if (willBeRetried) {
+      delete this.testCaseAttemptDataMap[testCaseStartedId]
+    }
   }
 }
