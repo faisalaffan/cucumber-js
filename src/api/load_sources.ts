@@ -30,6 +30,7 @@ export async function loadSources(
   pluginManager.emit('paths:resolve', resolvedPaths)
   const { sourcePaths } = resolvedPaths
   if (sourcePaths.length === 0) {
+    await pluginManager.cleanup()
     return {
       plan: [],
       errors: [],
