@@ -117,7 +117,7 @@ export class PickleNameFilter {
     if (this.names.length === 0) {
       return true
     }
-    return this.names.some((name) => pickle.name.match(name))
+    return this.names.some((name) => pickle.name.includes(name))
   }
 }
 

@@ -189,17 +189,17 @@ describe('PickleFilter', () => {
         })
       })
 
-      describe('should match name with regex', () => {
+      describe('should match name with substring', () => {
         beforeEach(() => {
           pickleFilter = new PickleFilter({
             cwd,
             featurePaths: ['features'],
-            names: ['^startA.+endA$'],
+            names: ['description'],
             tagExpression: '',
           })
         })
 
-        it('returns true if regex matches', async () => {
+        it('returns true if pickle name contains substring', async () => {
           // Arrange
           const {
             pickles: [pickle],
