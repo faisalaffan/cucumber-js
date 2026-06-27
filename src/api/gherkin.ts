@@ -57,10 +57,21 @@ async function gherkinFromPaths(
   options: IGherkinStreamOptions,
   onEnvelope: (envelope: Envelope) => void
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
+  return new Promise<void>((resolve, reject) => {
+    let settled = false
     const gherkinMessageStream = GherkinStreams.fromPaths(paths, options)
     gherkinMessageStream.on('data', onEnvelope)
-    gherkinMessageStream.on('end', resolve)
-    gherkinMessageStream.on('error', reject)
+    gherkinMessageStream.on('end', () => {
+      if (!settled) {
+        settled = true
+        resolve()
+      }
+    })
+    gherkinMessageStream.on('error', (err) => {
+      if (!settled) {
+        settled = true
+        reject(err)
+      }
+    })
   })
 }
