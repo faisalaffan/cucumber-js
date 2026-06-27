@@ -1,5 +1,5 @@
 import { createReadStream, createWriteStream } from 'node:fs'
-import { mkdtemp, stat } from 'node:fs/promises'
+import { mkdtemp, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { Writable } from 'node:stream'
@@ -60,41 +60,53 @@ export const publishPlugin: InternalPlugin = {
     const tempFilePath = path.join(tempDir, 'envelopes.jsonl.gz')
     const writeStream = createGzip()
     const finishedWriting = pipeline(writeStream, createWriteStream(tempFilePath))
-    on('message', (value) => writeStream.write(`${JSON.stringify(value)}\n`))
+    on('message', async (value) => {
+      if (!writeStream.write(`${JSON.stringify(value)}\n`)) {
+        await new Promise((resolve) => writeStream.once('drain', resolve))
+      }
+    })
 
     return () => {
       return new Promise<void>((resolve) => {
         writeStream.end(async () => {
           await finishedWriting
-          const stats = await stat(tempFilePath)
-          const contentLength = stats.size.toString()
-          logger.debug(
-            'Uploading envelopes to Cucumber Reports with content length:',
-            contentLength
-          )
-          const uploadResponse = await fetch(uploadUrl, {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/jsonl',
-              'Content-Encoding': 'gzip',
-              'Content-Length': contentLength,
-            },
-            body: createReadStream(tempFilePath),
-            duplex: 'half',
-          })
-          if (uploadResponse.ok) {
-            environment.stderr.write(
-              `${sanitisePublishOutput(touchResult.banner, environment.stderr)}\n`
+          try {
+            if (!uploadUrl) {
+              logger.error('PUT URL not returned from server')
+              return
+            }
+            const stats = await stat(tempFilePath)
+            const contentLength = stats.size.toString()
+            logger.debug(
+              'Uploading envelopes to Cucumber Reports with content length:',
+              contentLength
             )
-          } else {
-            logger.error(
-              `Failed to upload report to ${
-                new URL(uploadUrl).origin
-              } with status ${uploadResponse.status}`
-            )
-            logger.debug(await uploadResponse.text())
+            const uploadResponse = await fetch(uploadUrl, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/jsonl',
+                'Content-Encoding': 'gzip',
+                'Content-Length': contentLength,
+              },
+              body: createReadStream(tempFilePath),
+              duplex: 'half',
+            })
+            if (uploadResponse.ok) {
+              environment.stderr.write(
+                `${sanitisePublishOutput(touchResult.banner, environment.stderr)}\n`
+              )
+            } else {
+              logger.error(
+                `Failed to upload report to ${
+                  new URL(uploadUrl).origin
+                } with status ${uploadResponse.status}`
+              )
+              logger.debug(await uploadResponse.text())
+            }
+          } finally {
+            await rm(tempDir, { recursive: true, force: true })
+            resolve()
           }
-          resolve()
         })
       })
     }
