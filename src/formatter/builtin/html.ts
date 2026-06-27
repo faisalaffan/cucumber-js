@@ -10,7 +10,7 @@ interface Options {
 
 export default {
   type: 'formatter',
-  formatter({ on, options, write, directory }) {
+  formatter({ on, options, write, stream, directory }) {
     if (!directory && options.externalAttachments) {
       throw new Error('Unable to externalise attachments when formatter is not writing to a file')
     }
@@ -18,12 +18,22 @@ export default {
       behaviour: options.externalAttachments,
       directory,
     })
+    externaliseStream.setMaxListeners(0)
     const htmlStream = new CucumberHtmlStream()
     externaliseStream.pipe(htmlStream)
-    on('message', (message) => {
-      externaliseStream.write(message)
+    on('message', async (message) => {
+      if (!externaliseStream.write(message)) {
+        await new Promise<void>((resolve) =>
+          externaliseStream.once('drain', resolve),
+        )
+      }
     })
-    htmlStream.on('data', (chunk) => write(chunk))
+    htmlStream.on('data', (chunk) => {
+      if (!stream.write(chunk)) {
+        htmlStream.pause()
+        stream.once('drain', () => htmlStream.resume())
+      }
+    })
 
     return async () => {
       externaliseStream.end()
