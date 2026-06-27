@@ -2,6 +2,12 @@
   "sourceMap": true,
   "instrument": true,
   "extension": [".ts"],
+  "check-coverage": true,
+  "per-file": false,
+  "branches": 60,
+  "lines": 70,
+  "functions": 70,
+  "statements": 70,
   "exclude": [
     "**/*_spec.ts",
     "compatibility/**/*.ts",
