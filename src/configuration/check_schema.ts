@@ -5,7 +5,7 @@ import type { IConfiguration } from './types'
 const schema = yup.object().shape({
   backtrace: yup.boolean(),
   dryRun: yup.boolean(),
-  exit: yup.boolean(),
+  forceExit: yup.boolean(),
   failFast: yup.boolean(),
   format: yup
     .array()
