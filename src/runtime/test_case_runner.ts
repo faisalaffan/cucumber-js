@@ -43,6 +43,7 @@ export default class TestCaseRunner {
   private readonly gherkinDocument: messages.GherkinDocument
   private readonly newId: IdGenerator.NewId
   private readonly pickle: messages.Pickle
+  private readonly pickleStepMap: Map<string, messages.PickleStep>
   private readonly testCase: messages.TestCase
   private readonly maxAttempts: number
   private readonly skip: boolean
@@ -92,6 +93,7 @@ export default class TestCaseRunner {
     this.maxAttempts = 1 + (skip ? 0 : retries)
     this.newId = newId
     this.pickle = pickle
+    this.pickleStepMap = new Map(pickle.steps.map((step) => [step.id, step]))
     this.testCase = testCase
     this.skip = skip
     this.filterStackTraces = filterStackTraces
@@ -242,9 +244,7 @@ export default class TestCaseRunner {
             !didWeRunStepsYet
           )
         } else {
-          const pickleStep = this.pickle.steps.find(
-            (pickleStep) => pickleStep.id === testStep.pickleStepId
-          )
+          const pickleStep = this.pickleStepMap.get(testStep.pickleStepId)
           const testStepResult = await this.runStep(pickleStep, testStep)
           didWeRunStepsYet = true
           error = testStepResult.error
