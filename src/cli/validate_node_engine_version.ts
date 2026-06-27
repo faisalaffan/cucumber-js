@@ -16,8 +16,9 @@ export function validateNodeEngineVersion(
   onWarning: (message: string) => void,
   readPackageJSON: () => PackageJSON = readActualPackageJSON
 ): void {
-  const requiredVersions = readPackageJSON().engines.node
-  const testedVersions = readPackageJSON().enginesTested.node
+  const pkg = readPackageJSON()
+  const requiredVersions = pkg.engines.node
+  const testedVersions = pkg.enginesTested.node
   if (!semver.satisfies(currentVersion, requiredVersions)) {
     onError(
       `Cucumber can only run on Node.js versions ${requiredVersions}. This Node.js version is ${currentVersion}`
