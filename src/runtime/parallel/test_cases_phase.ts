@@ -7,6 +7,7 @@ import type { FinishedEvent, Phase, RunTestCaseCommand } from './types'
 export class TestCasesPhase implements Phase<RunTestCaseCommand> {
   private failing = false
   private idleInterventions = 0
+  private headIndex = 0
   private readonly queue: Array<AssembledTestCase> = []
   private readonly running: Set<Pickle> = new Set()
 
@@ -29,7 +30,7 @@ export class TestCasesPhase implements Phase<RunTestCaseCommand> {
       this.failing = true
     }
     this.running.delete(command.assembledTestCase.pickle)
-    if (this.queue.length === 0 && this.running.size === 0) {
+    if (this.queue.length - this.headIndex === 0 && this.running.size === 0) {
       if (this.idleInterventions > 0) {
         this.logger.warn(
           `WARNING: All workers went idle ${this.idleInterventions} time(s). Consider revising handler passed to setParallelCanAssign.`
@@ -42,23 +43,28 @@ export class TestCasesPhase implements Phase<RunTestCaseCommand> {
   }
 
   private select(): RunTestCaseCommand | undefined {
-    if (this.queue.length === 0) {
+    if (this.queue.length - this.headIndex === 0) {
       return undefined
     }
-    for (const assembledTestCase of this.queue) {
+    for (let i = this.headIndex; i < this.queue.length; i++) {
+      const assembledTestCase = this.queue[i]
       if (this.canAssign(assembledTestCase.pickle, [...this.running])) {
-        return this.dequeue(assembledTestCase)
+        return this.dequeue(i, assembledTestCase)
       }
     }
     if (this.running.size === 0) {
       this.idleInterventions++
-      return this.dequeue(this.queue.at(0))
+      return this.dequeue(this.headIndex, this.queue[this.headIndex])
     }
     return undefined
   }
 
-  private dequeue(assembledTestCase: AssembledTestCase): RunTestCaseCommand {
-    this.queue.splice(this.queue.indexOf(assembledTestCase), 1)
+  private dequeue(index: number, assembledTestCase: AssembledTestCase): RunTestCaseCommand {
+    if (index !== this.headIndex) {
+      this.queue[index] = this.queue[this.headIndex]
+      this.queue[this.headIndex] = assembledTestCase
+    }
+    this.headIndex++
     this.running.add(assembledTestCase.pickle)
     return {
       type: 'TEST_CASE',
