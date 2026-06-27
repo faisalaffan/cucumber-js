@@ -46,6 +46,16 @@ async function expandPaths(
         matches.map(async (matchRelative) => {
           const match = path.resolve(cwd, matchRelative)
           if (path.extname(match) === '') {
+            try {
+              const stat = await fs.stat(match)
+              if (stat.isFile()) {
+                throw new Error(`${match} is not a directory`)
+              }
+            } catch (err) {
+              if ((err as any).code !== 'ENOENT') {
+                throw err
+              }
+            }
             return Array.fromAsync(glob(`${match}/**/*${defaultExtension}`))
           }
           return [match]
@@ -80,6 +90,7 @@ async function getUnexpandedSourcePaths(cwd: string, args: string[]): Promise<st
 }
 
 function getFeatureDirectoryPaths(cwd: string, featurePaths: string[]): string[] {
+  const resolvedCwd = path.resolve(cwd)
   const featureDirs = featurePaths.map((featurePath) => {
     let featureDir = path.dirname(featurePath)
     let childDir: string
@@ -91,8 +102,11 @@ function getFeatureDirectoryPaths(cwd: string, featurePaths: string[]): string[]
         featureDir = parentDir
         break
       }
+      if (parentDir === resolvedCwd) {
+        break
+      }
     }
-    return path.relative(cwd, featureDir)
+    return path.relative(resolvedCwd, featureDir)
   })
   return [...new Set(featureDirs)]
 }
