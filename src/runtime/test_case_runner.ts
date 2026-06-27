@@ -52,6 +52,7 @@ export default class TestCaseRunner {
   private testStepResults: messages.TestStepResult[]
   private world: any
   private readonly worldParameters: JsonObject
+  private cachedAfterStepHookDefinitions: TestStepHookDefinition[] | null
 
   constructor({
     workerId,
@@ -109,6 +110,7 @@ export default class TestCaseRunner {
       parameters: structuredClone(this.worldParameters),
     } satisfies IWorldOptions)
     this.testStepResults = []
+    this.cachedAfterStepHookDefinitions = null
   }
 
   getBeforeStepHookDefinitions(): TestStepHookDefinition[] {
@@ -358,8 +360,11 @@ export default class TestCaseRunner {
       stepResults.push(stepResult.result)
       error = stepResult.error
     }
+    if (this.cachedAfterStepHookDefinitions === null) {
+      this.cachedAfterStepHookDefinitions = this.getAfterStepHookDefinitions()
+    }
     const afterStepHookResults = await this.runStepHooks(
-      this.getAfterStepHookDefinitions(),
+      this.cachedAfterStepHookDefinitions,
       pickleStep,
       stepResult
     )
