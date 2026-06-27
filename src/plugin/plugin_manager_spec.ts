@@ -16,6 +16,10 @@ describe('PluginManager', () => {
     logger: new FakeLogger(),
   }
 
+  beforeEach(() => {
+    usableEnvironment.logger = new FakeLogger()
+  })
+
   it('passes the correct context to the coordinator function', async () => {
     const pluginManager = new PluginManager(usableEnvironment)
     const coordinator = sinon.fake()
@@ -141,7 +145,7 @@ describe('PluginManager', () => {
       expect(handler2).to.have.been.calledOnceWith(value)
     })
 
-    it('wraps errors from custom plugin event handlers', async () => {
+    it('logs errors from custom plugin event handlers and continues', async () => {
       const pluginManager = new PluginManager(usableEnvironment)
       const originalError = new Error('handler failed')
       await pluginManager.initCoordinatorExternal(
@@ -157,22 +161,19 @@ describe('PluginManager', () => {
         './my-plugin.mjs'
       )
 
-      try {
-        pluginManager.emit('message', {
-          testRunStarted: {
-            timestamp: { seconds: 1, nanos: 1 },
-          },
-        })
-        expect.fail('Expected error to be thrown')
-      } catch (error) {
-        expect(error.message).to.equal(
-          'Plugin "./my-plugin.mjs" errored when trying to handle a "message" event'
-        )
-        expect(error.cause).to.equal(originalError)
-      }
+      pluginManager.emit('message', {
+        testRunStarted: {
+          timestamp: { seconds: 1, nanos: 1 },
+        },
+      })
+
+      expect(usableEnvironment.logger.error).to.have.been.calledOnceWith(
+        'Plugin "./my-plugin.mjs" errored when trying to handle a "message" event',
+        originalError
+      )
     })
 
-    it('wraps errors from internal plugin event handlers as Cucumber', async () => {
+    it('logs errors from internal plugin event handlers as Cucumber', async () => {
       const pluginManager = new PluginManager(usableEnvironment)
       const originalError = new Error('handler failed')
       await pluginManager.initCoordinatorExternal(
@@ -187,17 +188,16 @@ describe('PluginManager', () => {
         {}
       )
 
-      try {
-        pluginManager.emit('message', {
-          testRunStarted: {
-            timestamp: { seconds: 1, nanos: 1 },
-          },
-        })
-        expect.fail('Expected error to be thrown')
-      } catch (error) {
-        expect(error.message).to.equal('Cucumber errored when trying to handle a "message" event')
-        expect(error.cause).to.equal(originalError)
-      }
+      pluginManager.emit('message', {
+        testRunStarted: {
+          timestamp: { seconds: 1, nanos: 1 },
+        },
+      })
+
+      expect(usableEnvironment.logger.error).to.have.been.calledOnceWith(
+        'Cucumber errored when trying to handle a "message" event',
+        originalError
+      )
     })
   })
 
@@ -289,7 +289,7 @@ describe('PluginManager', () => {
       expect(result).to.eq(filterablePickles)
     })
 
-    it('wraps errors from custom plugin transformers', async () => {
+    it('logs errors from custom plugin transformers and continues', async () => {
       const pluginManager = new PluginManager(usableEnvironment)
       const originalError = new Error('transformer failed')
       await pluginManager.initCoordinatorExternal(
@@ -305,18 +305,15 @@ describe('PluginManager', () => {
         './my-plugin.mjs'
       )
 
-      try {
-        await pluginManager.transform('pickles:filter', filterablePickles)
-        expect.fail('Expected error to be thrown')
-      } catch (error) {
-        expect(error.message).to.equal(
-          'Plugin "./my-plugin.mjs" errored when trying to do a "pickles:filter" transform'
-        )
-        expect(error.cause).to.equal(originalError)
-      }
+      await pluginManager.transform('pickles:filter', filterablePickles)
+
+      expect(usableEnvironment.logger.error).to.have.been.calledOnceWith(
+        'Plugin "./my-plugin.mjs" errored when trying to do a "pickles:filter" transform',
+        originalError
+      )
     })
 
-    it('wraps errors from internal plugin transformers as Cucumber', async () => {
+    it('logs errors from internal plugin transformers as Cucumber', async () => {
       const pluginManager = new PluginManager(usableEnvironment)
       const originalError = new Error('transformer failed')
       await pluginManager.initCoordinatorExternal(
@@ -331,15 +328,12 @@ describe('PluginManager', () => {
         {}
       )
 
-      try {
-        await pluginManager.transform('pickles:filter', filterablePickles)
-        expect.fail('Expected error to be thrown')
-      } catch (error) {
-        expect(error.message).to.equal(
-          'Cucumber errored when trying to do a "pickles:filter" transform'
-        )
-        expect(error.cause).to.equal(originalError)
-      }
+      await pluginManager.transform('pickles:filter', filterablePickles)
+
+      expect(usableEnvironment.logger.error).to.have.been.calledOnceWith(
+        'Cucumber errored when trying to do a "pickles:filter" transform',
+        originalError
+      )
     })
   })
 
@@ -423,7 +417,7 @@ describe('PluginManager', () => {
       expect(cleanup2).to.have.been.calledOnce
     })
 
-    it('wraps errors from custom plugin cleanup functions', async () => {
+    it('logs errors from custom plugin cleanup functions and continues', async () => {
       const pluginManager = new PluginManager(usableEnvironment)
       const originalError = new Error('cleanup failed')
       await pluginManager.initCoordinatorExternal(
@@ -438,16 +432,15 @@ describe('PluginManager', () => {
         './my-plugin.mjs'
       )
 
-      try {
-        await pluginManager.cleanup()
-        expect.fail('Expected error to be thrown')
-      } catch (error) {
-        expect(error.message).to.equal('Plugin "./my-plugin.mjs" errored when trying to cleanup')
-        expect(error.cause).to.equal(originalError)
-      }
+      await pluginManager.cleanup()
+
+      expect(usableEnvironment.logger.error).to.have.been.calledOnceWith(
+        'Plugin "./my-plugin.mjs" errored when trying to cleanup',
+        originalError
+      )
     })
 
-    it('wraps errors from internal plugin cleanup functions as Cucumber', async () => {
+    it('logs errors from internal plugin cleanup functions as Cucumber', async () => {
       const pluginManager = new PluginManager(usableEnvironment)
       const originalError = new Error('cleanup failed')
       await pluginManager.initCoordinatorExternal(
@@ -461,13 +454,12 @@ describe('PluginManager', () => {
         {}
       )
 
-      try {
-        await pluginManager.cleanup()
-        expect.fail('Expected error to be thrown')
-      } catch (error) {
-        expect(error.message).to.equal('Cucumber errored when trying to cleanup')
-        expect(error.cause).to.equal(originalError)
-      }
+      await pluginManager.cleanup()
+
+      expect(usableEnvironment.logger.error).to.have.been.calledOnceWith(
+        'Cucumber errored when trying to cleanup',
+        originalError
+      )
     })
   })
 })

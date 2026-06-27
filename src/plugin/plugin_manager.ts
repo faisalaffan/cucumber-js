@@ -173,10 +173,14 @@ export class PluginManager {
 
   emit<K extends CoordinatorEventKey>(event: K, value: CoordinatorEventValues[K]): void {
     this.handlers[event].forEach(({ handler, specifier }) => {
-      wrapError(
-        () => handler(value),
-        `${formatCulprit(specifier)} errored when trying to handle a "${event}" event`
-      )
+      try {
+        handler(value)
+      } catch (error) {
+        this.environment.logger.error(
+          `${formatCulprit(specifier)} errored when trying to handle a "${event}" event`,
+          error
+        )
+      }
     })
   }
 
@@ -186,12 +190,16 @@ export class PluginManager {
   ): Promise<CoordinatorTransformValues[K]> {
     let transformed = value
     for (const { transformer, specifier } of this.transformers[event]) {
-      const returned = await wrapErrorAsync(
-        async () => await transformer(transformed),
-        `${formatCulprit(specifier)} errored when trying to do a "${event}" transform`
-      )
-      if (typeof returned !== 'undefined') {
-        transformed = returned
+      try {
+        const returned = await transformer(transformed)
+        if (typeof returned !== 'undefined') {
+          transformed = returned
+        }
+      } catch (error) {
+        this.environment.logger.error(
+          `${formatCulprit(specifier)} errored when trying to do a "${event}" transform`,
+          error
+        )
       }
     }
     return transformed
@@ -199,24 +207,20 @@ export class PluginManager {
 
   async cleanup(): Promise<void> {
     for (const { cleanupFn, specifier } of this.cleanupFns) {
-      await wrapErrorAsync(
-        async () => await cleanupFn(),
-        `${formatCulprit(specifier)} errored when trying to cleanup`
-      )
+      try {
+        await cleanupFn()
+      } catch (error) {
+        this.environment.logger.error(
+          `${formatCulprit(specifier)} errored when trying to cleanup`,
+          error
+        )
+      }
     }
   }
 }
 
 function formatCulprit(specifier?: string) {
   return specifier ? `Plugin "${specifier}"` : 'Cucumber'
-}
-
-function wrapError<T>(fn: () => T, message: string): T {
-  try {
-    return fn()
-  } catch (error) {
-    throw new Error(message, { cause: error })
-  }
 }
 
 async function wrapErrorAsync<T>(fn: () => Promise<T>, message: string): Promise<T> {
