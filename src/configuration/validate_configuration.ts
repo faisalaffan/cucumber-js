@@ -24,7 +24,19 @@ export function validateConfiguration(configuration: IConfiguration, logger: ILo
   if (configuration.retryTagFilter && !configuration.retry) {
     throw new Error('a positive `retry` count must be specified when setting `retryTagFilter`')
   }
-  if (configuration.shard && !/^\d+\/\d+$/.test(configuration.shard)) {
-    throw new Error('the shard option must be in the format <index>/<total> (e.g. 1/3)')
+  if (configuration.shard) {
+    if (!/^\d+\/\d+$/.test(configuration.shard)) {
+      throw new Error('the shard option must be in the format <index>/<total> (e.g. 1/3)')
+    }
+    const [index, total] = configuration.shard.split('/').map(Number)
+    if (index < 1) {
+      throw new Error('shard index must be at least 1')
+    }
+    if (total < 1) {
+      throw new Error('shard total must be at least 1')
+    }
+    if (index > total) {
+      throw new Error(`shard index (${index}) cannot be greater than total (${total})`)
+    }
   }
 }
