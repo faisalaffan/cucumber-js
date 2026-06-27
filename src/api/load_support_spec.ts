@@ -20,7 +20,7 @@ describe('loadSupport', function () {
 
     expect(support.originalCoordinates).to.deep.eq({
       requireModules: ['tsx/cjs'],
-      requirePaths: [path.join(environment.cwd, 'features', 'steps.ts')],
+      requirePaths: [path.join(environment.cwd!, 'features', 'steps.ts')],
       importPaths: [],
       loaders: [],
     })

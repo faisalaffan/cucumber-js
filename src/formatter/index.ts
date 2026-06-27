@@ -78,10 +78,10 @@ export default class Formatter {
     this.stream = options.stream
     this.supportCodeLibrary = options.supportCodeLibrary
     this.cleanup = options.cleanup
-    this.printAttachments = valueOrDefault(
-      options.parsedArgvOptions.includeAttachments ?? options.parsedArgvOptions.printAttachments,
+    this.printAttachments =
+      options.parsedArgvOptions.includeAttachments ??
+      options.parsedArgvOptions.printAttachments ??
       true
-    )
   }
 
   async finished(): Promise<void> {

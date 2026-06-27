@@ -29,7 +29,7 @@ export default class PickleFilter {
   constructor({ cwd, featurePaths, names, tagExpression }: IPickleFilterOptions) {
     this.lineFilter = new PickleLineFilter(cwd, featurePaths)
     this.nameFilter = new PickleNameFilter(names)
-    this.tagFilter = new PickleTagFilter(tagExpression)
+    this.tagFilter = new PickleTagFilter(tagExpression ?? '')
   }
 
   matches({
@@ -66,7 +66,7 @@ export class PickleLineFilter {
   }): Record<string, number[]> {
     const mapping: Record<string, number[]> = {}
     featurePaths.forEach((featurePath) => {
-      const match = FEATURE_LINENUM_REGEXP.exec(featurePath)
+      const match = FEATURE_LINENUM_REGEXP.exec(featurePath)!
       if (doesHaveValue(match)) {
         let uri = match[1]
         if (path.isAbsolute(uri)) {

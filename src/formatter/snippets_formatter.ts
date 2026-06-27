@@ -28,7 +28,7 @@ export default class SnippetsFormatter extends Formatter {
       })
       parsed.testSteps.forEach((testStep) => {
         if (testStep.result.status === messages.TestStepResultStatus.UNDEFINED) {
-          snippets.push(testStep.snippet)
+          snippets.push(testStep.snippet!)
         }
       })
     })

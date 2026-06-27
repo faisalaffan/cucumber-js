@@ -14,8 +14,8 @@ export default class TestStepHookDefinition extends Definition implements IDefin
 
   constructor(data: IDefinitionParameters<IHookDefinitionOptions>) {
     super(data)
-    this.tagExpression = data.options.tags
-    this.pickleTagFilter = new PickleTagFilter(data.options.tags)
+    this.tagExpression = data.options.tags ?? ''
+    this.pickleTagFilter = new PickleTagFilter(data.options.tags ?? '')
   }
 
   appliesToTestCase(pickle: messages.Pickle): boolean {

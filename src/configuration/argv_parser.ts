@@ -26,11 +26,11 @@ const ArgvParser = {
     if (val) {
       return [...memo, val]
     }
-    return undefined
+    return memo
   },
 
-  mergeJson(option: string): (str: string, memo?: object) => object {
-    return (str: string, memo: object = {}) => {
+  mergeJson(option: string) {
+    return (str: string, memo: object = {}): object => {
       let val: object
       try {
         val = JSON.parse(str)
@@ -119,7 +119,7 @@ const ArgvParser = {
       .option(
         '-p, --profile <NAME>',
         'specify the profile to use (repeatable)',
-        ArgvParser.collect,
+        ArgvParser.collect as (val: string, memo: string[]) => string[],
         []
       )
       .option(

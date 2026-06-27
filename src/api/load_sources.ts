@@ -52,8 +52,8 @@ export async function loadSources(
   }))
   const errors: ISourcesError[] = parseErrors.map(({ source, message }) => {
     return {
-      uri: source.uri,
-      location: source.location,
+      uri: source.uri ?? '',
+      location: source.location ?? { line: 0 },
       message,
     }
   })

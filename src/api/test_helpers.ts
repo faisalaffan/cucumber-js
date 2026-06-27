@@ -32,7 +32,7 @@ export async function setupEnvironment(): Promise<Partial<IRunEnvironment>> {
 }
 
 export async function teardownEnvironment(environment: IRunEnvironment) {
-  return fs.rm(environment.cwd, { recursive: true }).then(() => {
-    environment.stdout.end()
+  return fs.rm(environment.cwd!, { recursive: true }).then(() => {
+    environment.stdout!.end()
   })
 }

@@ -56,7 +56,7 @@ function getRetriesForScenario(envelopes: messages.Envelope[], scenarioName: str
   const scenarioCasesStarted = envelopes.filter(
     (envelope) => envelope.testCaseStarted?.testCaseId === testCase.id
   )
-  const testStartedIds = scenarioCasesStarted.map((started) => started.testCaseStarted.id)
+  const testStartedIds = scenarioCasesStarted.map((started) => started.testCaseStarted!.id)
   const scenarioCasesFinished = envelopes.filter((envelope) => {
     if (envelope.testCaseFinished?.testCaseStartedId) {
       return testStartedIds.includes(envelope.testCaseFinished.testCaseStartedId)
@@ -65,7 +65,7 @@ function getRetriesForScenario(envelopes: messages.Envelope[], scenarioName: str
   })
 
   return scenarioCasesFinished.filter(
-    (testCaseFinished) => testCaseFinished.testCaseFinished.willBeRetried === true
+    (testCaseFinished) => testCaseFinished.testCaseFinished!.willBeRetried === true
   )
 }
 
@@ -88,7 +88,7 @@ Then('`testCaseStarted` envelope has `workerId`', function (this: World) {
     (envelope) => envelope.testCaseStarted
   )
 
-  expect(testCaseStartedEnvelope.testCaseStarted).to.ownProperty('workerId')
+  expect(testCaseStartedEnvelope!.testCaseStarted).to.ownProperty('workerId')
 })
 
 Then(

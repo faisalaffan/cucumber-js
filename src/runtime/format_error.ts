@@ -60,7 +60,7 @@ function formatErrorAndCauses(error: Error, filterStackTraces: boolean): string 
 }
 
 function formatSingleError(error: Error, filterStackTraces: boolean): string {
-  let processedStackTrace: string = error.stack
+  let processedStackTrace: string | undefined = error.stack
   try {
     const parsedStack = errorStackParser.parse(error)
     const filteredStack = filterStackTraces ? filterStackTrace(parsedStack) : parsedStack

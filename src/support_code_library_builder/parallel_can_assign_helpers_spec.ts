@@ -8,7 +8,7 @@ function pickleWithTags(tagNames: string[]): messages.Pickle {
     name: '',
     uri: '',
     steps: [],
-    language: null,
+    language: '',
     astNodeIds: [],
     tags: tagNames.map((tagName) => ({ name: tagName, astNodeId: '123' })),
   }

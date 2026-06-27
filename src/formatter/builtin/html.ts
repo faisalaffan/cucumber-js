@@ -16,7 +16,7 @@ export default {
     }
     const externaliseStream = new AttachmentExternalisingStream({
       behaviour: options.externalAttachments,
-      directory,
+      directory: directory!,
     })
     const htmlStream = new CucumberHtmlStream()
     externaliseStream.pipe(htmlStream)

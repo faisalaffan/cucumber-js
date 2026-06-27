@@ -27,7 +27,7 @@ export default async function run(): Promise<void> {
     env: process.env,
   })
 
-  let result: ICliRunResult
+  let result!: ICliRunResult
   try {
     result = await cli.run()
   } catch (error) {

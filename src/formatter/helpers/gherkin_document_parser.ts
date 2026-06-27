@@ -5,7 +5,7 @@ export function getGherkinStepMap(
   gherkinDocument: messages.GherkinDocument
 ): Record<string, messages.Step> {
   const result: Record<string, messages.Step> = {}
-  for (const container of gherkinDocument.feature.children.flatMap(extractStepContainers)) {
+  for (const container of gherkinDocument.feature!.children.flatMap(extractStepContainers)) {
     for (const step of container.steps) {
       result[step.id] = step
     }
@@ -19,21 +19,21 @@ function extractStepContainers(
   if (doesHaveValue(child.background)) {
     return [child.background]
   } else if (doesHaveValue(child.rule)) {
-    return child.rule.children.map((ruleChild) =>
-      doesHaveValue(ruleChild.background) ? ruleChild.background : ruleChild.scenario
+    return child.rule!.children.map((ruleChild) =>
+      doesHaveValue(ruleChild.background) ? ruleChild.background! : ruleChild.scenario!
     )
   }
-  return [child.scenario]
+  return [child.scenario!]
 }
 
 export function getGherkinScenarioMap(
   gherkinDocument: messages.GherkinDocument
 ): Record<string, messages.Scenario> {
   const result: Record<string, messages.Scenario> = {}
-  gherkinDocument.feature.children
+  gherkinDocument.feature!.children
     .flatMap((child: messages.FeatureChild) => {
       if (doesHaveValue(child.rule)) {
-        return child.rule.children
+        return child.rule!.children
       }
       return [child]
     })
@@ -49,9 +49,9 @@ export function getGherkinExampleRuleMap(
   gherkinDocument: messages.GherkinDocument
 ): Record<string, messages.Rule> {
   const result: Record<string, messages.Rule> = {}
-  for (const x of gherkinDocument.feature.children.filter((x) => x.rule != null)) {
-    for (const child of x.rule.children.filter((child) => doesHaveValue(child.scenario))) {
-      result[child.scenario.id] = x.rule
+  for (const x of gherkinDocument.feature!.children.filter((x) => x.rule != null)) {
+    for (const child of x.rule!.children.filter((child) => doesHaveValue(child.scenario))) {
+      result[child.scenario!.id] = x.rule!
     }
   }
   return result

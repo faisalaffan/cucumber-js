@@ -1,4 +1,4 @@
-import FakeTimers, { type InstalledClock } from '@sinonjs/fake-timers'
+import FakeTimers, { type Clock } from '@sinonjs/fake-timers'
 import { expect } from 'chai'
 import { afterEach, beforeEach, describe, it } from 'mocha'
 import { reindent } from 'reindent-template-literals'
@@ -7,7 +7,7 @@ import { testFormatter } from '../../test/formatter_helpers'
 import timeMethods from '../time'
 
 describe('UsageFormatter', () => {
-  let clock: InstalledClock
+  let clock: Clock
 
   beforeEach(() => {
     clock = FakeTimers.withGlobal(timeMethods).install()

@@ -280,7 +280,7 @@ describe('PluginManager', () => {
         {
           type: 'plugin',
           // bail, nothing to be done
-          coordinator: ({ transform }) => transform('pickles:filter', (): undefined => undefined),
+          coordinator: ({ transform }) => transform('pickles:filter', (pickles) => pickles),
         },
         {}
       )

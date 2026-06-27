@@ -46,12 +46,12 @@ export async function wrapPromiseWithTimeout<T>(
     timeoutMessage = `Action did not complete within ${timeoutInMilliseconds} milliseconds`
   }
   const timeoutPromise = new Promise<T>((_resolve, reject) => {
-    timeoutId = methods.setTimeout(() => {
+    timeoutId = methods.setTimeout!(() => {
       reject(new Error(timeoutMessage))
     }, timeoutInMilliseconds)
   })
   return await Promise.race([promise, timeoutPromise]).finally(() =>
-    methods.clearTimeout(timeoutId)
+    methods.clearTimeout!(timeoutId)
   )
 }
 

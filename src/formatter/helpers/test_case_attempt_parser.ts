@@ -3,7 +3,7 @@ import { type TestStepResult, TestStepResultStatus } from '@cucumber/messages'
 import type TestCaseHookDefinition from '../../models/test_case_hook_definition'
 import type { SupportCodeLibrary } from '../../support_code_library_builder/types'
 import type { ILineAndUri } from '../../types'
-import { doesHaveValue, valueOrDefault } from '../../value_checker'
+import { doesHaveValue, doesNotHaveValue, valueOrDefault } from '../../value_checker'
 import type StepDefinitionSnippetBuilder from '../step_definition_snippet_builder'
 import type { ITestCaseAttempt } from './event_data_collector'
 import { getGherkinScenarioLocationMap, getGherkinStepMap } from './gherkin_document_parser'
@@ -67,29 +67,32 @@ function parseStep({
     result: testStepResult,
   }
   if (doesHaveValue(testStep.hookId)) {
-    let hookDefinition: TestCaseHookDefinition
-    if (isBeforeHook) {
-      hookDefinition = supportCodeLibrary.beforeTestCaseHookDefinitions.find(
-        (x) => x.id === testStep.hookId
-      )
-    } else {
-      hookDefinition = supportCodeLibrary.afterTestCaseHookDefinitions.find(
-        (x) => x.id === testStep.hookId
-      )
+    const hookDefinition =
+      (isBeforeHook
+        ? supportCodeLibrary.beforeTestCaseHookDefinitions.find(
+            (x) => x.id === testStep.hookId
+          )
+        : supportCodeLibrary.afterTestCaseHookDefinitions.find(
+            (x) => x.id === testStep.hookId
+          )) ?? undefined
+    if (doesHaveValue(hookDefinition)) {
+      out.actionLocation = {
+        uri: hookDefinition.uri,
+        line: hookDefinition.line,
+      }
+      out.name = hookDefinition.name
     }
-    out.actionLocation = {
-      uri: hookDefinition.uri,
-      line: hookDefinition.line,
-    }
-    out.name = hookDefinition.name
   }
   if (doesHaveValue(testStep.stepDefinitionIds) && testStep.stepDefinitionIds.length === 1) {
+    const stepDefinitionId = testStep.stepDefinitionIds[0]
     const stepDefinition = supportCodeLibrary.stepDefinitions.find(
-      (x) => x.id === testStep.stepDefinitionIds[0]
+      (x) => x.id === stepDefinitionId
     )
-    out.actionLocation = {
-      uri: stepDefinition.uri,
-      line: stepDefinition.line,
+    if (doesHaveValue(stepDefinition)) {
+      out.actionLocation = {
+        uri: stepDefinition.uri,
+        line: stepDefinition.line,
+      }
     }
   }
   if (doesHaveValue(testStep.pickleStepId)) {
@@ -156,7 +159,7 @@ export function parseTestCaseAttempt({
       keyword = getStepKeyword({ pickleStep, gherkinStepMap })
       keywordType = getStepKeywordType({
         keyword,
-        language: gherkinDocument.feature.language,
+        language: gherkinDocument.feature!.language,
         previousKeywordType,
       })
     }

@@ -170,7 +170,7 @@ export class SupportCodeLibraryBuilder {
         location: formatLocation({ line, uri }),
       })
       getCollection().push({
-        code,
+        code: code!,
         line,
         options,
         order: this.definitionOrder++,
@@ -204,7 +204,7 @@ export class SupportCodeLibraryBuilder {
         location: formatLocation({ line, uri }),
       })
       getCollection().push({
-        code,
+        code: code!,
         line,
         options,
         order: this.definitionOrder++,
@@ -236,7 +236,7 @@ export class SupportCodeLibraryBuilder {
         location: formatLocation({ line, uri }),
       })
       getCollection().push({
-        code,
+        code: code!,
         line,
         options,
         order: this.definitionOrder++,
@@ -260,7 +260,7 @@ export class SupportCodeLibraryBuilder {
         location: formatLocation({ line, uri }),
       })
       getCollection().push({
-        code,
+        code: code!,
         line,
         options,
         order: this.definitionOrder++,

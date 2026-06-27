@@ -9,6 +9,6 @@ export default class TestRunHookDefinition extends Definition {
 
   constructor(data: IDefinitionParameters<ITestRunHookDefinitionOptions>) {
     super(data)
-    this.name = data.options.name
+    this.name = data.options.name ?? ''
   }
 }

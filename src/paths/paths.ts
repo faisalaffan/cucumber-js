@@ -82,7 +82,7 @@ async function getUnexpandedSourcePaths(cwd: string, args: string[]): Promise<st
 function getFeatureDirectoryPaths(cwd: string, featurePaths: string[]): string[] {
   const featureDirs = featurePaths.map((featurePath) => {
     let featureDir = path.dirname(featurePath)
-    let childDir: string
+    let childDir = ''
     let parentDir = featureDir
     while (childDir !== parentDir) {
       childDir = parentDir

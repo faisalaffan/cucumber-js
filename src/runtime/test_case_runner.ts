@@ -38,7 +38,7 @@ export default class TestCaseRunner {
   private readonly workerId: string | undefined
   private readonly attachmentManager: AttachmentManager
   private currentTestCaseStartedId: string
-  private currentTestStepId: string
+  private currentTestStepId: string | null
   private readonly eventBroadcaster: EventEmitter
   private readonly gherkinDocument: messages.GherkinDocument
   private readonly newId: IdGenerator.NewId
@@ -139,7 +139,7 @@ export default class TestCaseRunner {
   }
 
   async invokeStep(
-    step: messages.PickleStep,
+    step: messages.PickleStep | null,
     stepDefinition: IDefinition,
     hookParameter?: ITestCaseHookParameter
   ): Promise<RunStepResult> {
@@ -217,7 +217,7 @@ export default class TestCaseRunner {
       },
     }
     if (this.workerId) {
-      testCaseStarted.testCaseStarted.workerId = this.workerId
+      testCaseStarted.testCaseStarted!.workerId = this.workerId
     }
     this.eventBroadcaster.emit('envelope', testCaseStarted)
     // used to determine whether a hook is a Before or After
@@ -244,8 +244,8 @@ export default class TestCaseRunner {
             !didWeRunStepsYet
           )
         } else {
-          const pickleStep = this.pickleStepMap.get(testStep.pickleStepId)
-          const testStepResult = await this.runStep(pickleStep, testStep)
+          const pickleStep = this.pickleStepMap.get(testStep.pickleStepId!)
+          const testStepResult = await this.runStep(pickleStep!, testStep)
           didWeRunStepsYet = true
           error = testStepResult.error
           return testStepResult.result
@@ -294,8 +294,8 @@ export default class TestCaseRunner {
       pickle: this.pickle,
       pickleStep,
       testCaseStartedId: this.currentTestCaseStartedId,
-      testStepId: this.currentTestStepId,
-      result: stepResult?.result,
+      testStepId: this.currentTestStepId!,
+      result: stepResult?.result! as messages.TestStepResult,
       error: stepResult?.error,
     }
     for (const stepHookDefinition of stepHooks) {
@@ -317,7 +317,7 @@ export default class TestCaseRunner {
         },
       }
     }
-    const stepDefinitions = testStep.stepDefinitionIds.map((stepDefinitionId) => {
+    const stepDefinitions = testStep.stepDefinitionIds!.map((stepDefinitionId) => {
       return findStepDefinition(stepDefinitionId, this.supportCodeLibrary)
     })
     if (stepDefinitions.length === 0) {
@@ -385,9 +385,9 @@ function findHookDefinition(
   return [
     ...supportCodeLibrary.beforeTestCaseHookDefinitions,
     ...supportCodeLibrary.afterTestCaseHookDefinitions,
-  ].find((definition) => definition.id === id)
+  ].find((definition) => definition.id === id)!
 }
 
 function findStepDefinition(id: string, supportCodeLibrary: SupportCodeLibrary): StepDefinition {
-  return supportCodeLibrary.stepDefinitions.find((definition) => definition.id === id)
+  return supportCodeLibrary.stepDefinitions.find((definition) => definition.id === id)!
 }

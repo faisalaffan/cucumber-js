@@ -34,9 +34,9 @@ export async function loadConfiguration(
     ? await fromFile(logger, cwd, configFile, options.profiles)
     : {}
   const providedConfiguration = parseConfiguration(logger, 'Provided', options.provided)
-  if (profileConfiguration.paths?.length > 0 && providedConfiguration.paths?.length > 0) {
-    const configPaths = profileConfiguration.paths
-    const cliPaths = providedConfiguration.paths
+  if ((profileConfiguration.paths?.length ?? 0) > 0 && (providedConfiguration.paths?.length ?? 0) > 0) {
+    const configPaths = profileConfiguration.paths!
+    const cliPaths = providedConfiguration.paths!
     const mergedPaths = [...configPaths, ...cliPaths]
     logger.warn(
       `You have specified paths in both your configuration file and as CLI arguments.\n` +

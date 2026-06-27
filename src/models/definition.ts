@@ -4,8 +4,8 @@ import type { ITestCaseHookParameter } from '../support_code_library_builder/typ
 import type { GherkinStepKeyword } from './gherkin_step_keyword'
 
 export interface IGetInvocationDataRequest {
-  hookParameter: ITestCaseHookParameter
-  step: messages.PickleStep
+  hookParameter?: ITestCaseHookParameter
+  step: messages.PickleStep | null
   world: any
 }
 
@@ -47,7 +47,7 @@ export interface IDefinition {
   readonly line: number
   readonly options: IDefinitionOptions
   readonly order: number
-  readonly unwrappedCode: Function
+  readonly unwrappedCode: Function | undefined
   readonly uri: string
 
   getInvocationParameters: (
@@ -61,7 +61,7 @@ export default abstract class Definition {
   public readonly line: number
   public readonly options: IDefinitionOptions
   public readonly order: number
-  public readonly unwrappedCode: Function
+  public readonly unwrappedCode: Function | undefined
   public readonly uri: string
 
   constructor({

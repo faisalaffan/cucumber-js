@@ -108,7 +108,7 @@ export default class JsonFormatter extends Formatter {
   formatDocString(docString: messages.PickleDocString, gherkinStep: messages.Step): any {
     return {
       content: docString.content,
-      line: gherkinStep.docString.location.line,
+      line: gherkinStep.docString!.location.line,
     }
   }
 
@@ -158,7 +158,7 @@ export default class JsonFormatter extends Formatter {
           })
         })
         return this.getScenarioData({
-          feature: gherkinDocument.feature,
+          feature: gherkinDocument.feature!,
           gherkinScenarioLocationMap,
           gherkinExampleRuleMap,
           gherkinScenarioMap,
@@ -167,7 +167,7 @@ export default class JsonFormatter extends Formatter {
         })
       })
       return this.getFeatureData({
-        feature: gherkinDocument.feature,
+        feature: gherkinDocument.feature!,
         elements,
         uri,
       })
@@ -243,7 +243,7 @@ export default class JsonFormatter extends Formatter {
     if (doesHaveValue(testStep.pickleStepId)) {
       const pickleStep = pickleStepMap[testStep.pickleStepId]
       data.arguments = this.formatStepArgument(
-        pickleStep.argument,
+        pickleStep.argument!,
         gherkinStepMap[pickleStep.astNodeIds[0]]
       )
       data.keyword = getStepKeyword({ pickleStep, gherkinStepMap })
@@ -254,10 +254,13 @@ export default class JsonFormatter extends Formatter {
       data.hidden = true
     }
     if (doesHaveValue(testStep.stepDefinitionIds) && testStep.stepDefinitionIds.length === 1) {
+      const stepDefinitionId = testStep.stepDefinitionIds[0]
       const stepDefinition = this.supportCodeLibrary.stepDefinitions.find(
-        (s) => s.id === testStep.stepDefinitionIds[0]
+        (s) => s.id === stepDefinitionId
       )
-      data.match = { location: formatLocation(stepDefinition) }
+      if (doesHaveValue(stepDefinition)) {
+        data.match = { location: formatLocation(stepDefinition) }
+      }
     }
     const { message, status } = testStepResult
     data.result = {
@@ -321,7 +324,7 @@ export default class JsonFormatter extends Formatter {
 
     return {
       name: tagData.name,
-      line: tag?.location?.line,
+      line: tag?.location?.line ?? 0,
     }
   }
 }

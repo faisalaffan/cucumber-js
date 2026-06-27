@@ -64,7 +64,7 @@ export default class EventDataCollector {
   }
 
   parseEnvelope(envelope: messages.Envelope): void {
-    if (doesHaveValue(envelope.gherkinDocument)) {
+    if (doesHaveValue(envelope.gherkinDocument) && doesHaveValue(envelope.gherkinDocument.uri)) {
       this.gherkinDocumentMap[envelope.gherkinDocument.uri] = envelope.gherkinDocument
     } else if (doesHaveValue(envelope.pickle)) {
       this.pickleMap[envelope.pickle.id] = envelope.pickle

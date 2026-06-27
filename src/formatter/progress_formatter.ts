@@ -26,14 +26,14 @@ export default class ProgressFormatter extends SummaryFormatter {
       if (doesHaveValue(envelope.testRunFinished)) {
         this.log('\n\n')
       } else if (doesHaveValue(envelope.testStepFinished)) {
-        this.logProgress(envelope.testStepFinished)
+        this.logProgress(envelope.testStepFinished!)
       }
     })
     super(options)
   }
 
   logProgress({ testStepResult: { status } }: ITestStepFinished): void {
-    const character = this.colorFns.forStatus(status)(STATUS_CHARACTER_MAPPING.get(status))
+    const character = this.colorFns.forStatus(status)(STATUS_CHARACTER_MAPPING.get(status)!)
     this.log(character)
   }
 }

@@ -28,7 +28,7 @@ describe('runCucumber', function () {
       expect(
         testStepFinishedEnvelopes.every(
           (envelope) =>
-            envelope.testStepFinished.testStepResult.status === TestStepResultStatus.PASSED
+            envelope.testStepFinished!.testStepResult.status === TestStepResultStatus.PASSED
         )
       ).to.be.true()
     })
@@ -57,12 +57,12 @@ describe('runCucumber', function () {
       expect(
         testStepFinishedEnvelopes.every(
           (envelope) =>
-            envelope.testStepFinished.testStepResult.status === TestStepResultStatus.PASSED
+            envelope.testStepFinished!.testStepResult.status === TestStepResultStatus.PASSED
         )
       ).to.be.true()
       expect(testRunFinishedEnvelopes).to.have.length(2)
       expect(
-        testRunFinishedEnvelopes.every((envelope) => envelope.testRunFinished.success === true)
+        testRunFinishedEnvelopes.every((envelope) => envelope.testRunFinished!.success === true)
       ).to.be.true()
     })
   })

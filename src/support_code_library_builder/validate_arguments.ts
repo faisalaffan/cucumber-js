@@ -23,7 +23,7 @@ const optionsTimeoutValidation = {
   identifier: '"options.timeout"',
   expectedType: 'integer',
   predicate({ options }: IDefineStepArguments) {
-    return options.timeout == null || typeof options.timeout === 'number'
+    return options?.timeout == null || typeof options?.timeout === 'number'
   },
 }
 

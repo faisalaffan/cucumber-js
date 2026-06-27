@@ -19,11 +19,11 @@ import type { ManagedWorker, Phase, WorkerCommand, WorkerData, WorkerEvent } fro
  * triggered or the phase to be settled.
  */
 export class WorkerThreadsAdapter implements RuntimeAdapter {
-  private readiness: {
+  private readiness?: {
     resolve: () => void
     reject: (reason: unknown) => void
   }
-  private phase: Phase
+  private phase?: Phase
   private readonly workers: Set<ManagedWorker> = new Set()
   private readonly running: Map<ManagedWorker, WorkerCommand> = new Map()
 
@@ -54,7 +54,7 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
           },
           resourceLimits: this.options.workerOptions?.resourceLimits,
           workerData: {
-            cwd: this.environment.cwd,
+            cwd: this.environment.cwd!,
             testRunStartedId: this.testRunStartedId,
             supportCodeCoordinates: this.supportCodeLibrary.originalCoordinates,
             supportCodeIds: {
@@ -97,7 +97,7 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
       this.phase = new TestRunHooksPhase(resolve, reject, 'BEFOREALL_HOOKS')
       this.startPhase()
     })
-    delete this.phase
+    this.phase = undefined
     return success
   }
 
@@ -112,7 +112,7 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
       )
       this.startPhase()
     })
-    delete this.phase
+    this.phase = undefined
     return success
   }
 
@@ -121,7 +121,7 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
       this.phase = new TestRunHooksPhase(resolve, reject, 'AFTERALL_HOOKS')
       this.startPhase()
     })
-    delete this.phase
+    this.phase = undefined
     return success
   }
 
@@ -135,7 +135,7 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
 
   private startPhase() {
     for (const worker of this.workers) {
-      const command = this.phase.fill()
+      const command = this.phase!.fill()
       if (command) {
         this.issueCommandToWorker(worker, command)
       }
@@ -161,7 +161,7 @@ export class WorkerThreadsAdapter implements RuntimeAdapter {
       case 'FINISHED': {
         const previousCommand = this.running.get(worker)
         this.running.delete(worker)
-        const nextCommand = this.phase?.next(previousCommand, event)
+        const nextCommand = this.phase?.next(previousCommand!, event)
         if (nextCommand) {
           this.issueCommandToWorker(worker, nextCommand)
         }

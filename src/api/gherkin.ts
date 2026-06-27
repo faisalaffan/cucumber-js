@@ -41,7 +41,7 @@ export async function getPicklesAndErrors({
     const gherkinDocument = gherkinQuery.getGherkinDocuments().find((doc) => doc.uri === pickle.uri)
     const location = gherkinQuery.getLocation(pickle.astNodeIds[pickle.astNodeIds.length - 1])
     return {
-      gherkinDocument,
+      gherkinDocument: gherkinDocument!,
       location,
       pickle,
     }

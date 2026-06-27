@@ -26,11 +26,11 @@ function isErrorInCucumber(frames: StackFrame[]): boolean {
 }
 
 function isFrameInCucumber(frame: StackFrame): boolean {
-  const fileName = valueOrDefault(frame.getFileName(), '')
+  const fileName = frame.getFileName() ?? ''
   return isFileNameInCucumber(fileName)
 }
 
 function isFrameInNode(frame: StackFrame): boolean {
-  const fileName = valueOrDefault(frame.getFileName(), '')
+  const fileName = frame.getFileName() ?? ''
   return !fileName.includes(path.sep)
 }

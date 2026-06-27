@@ -6,7 +6,7 @@ const TAG_EXPRESSIONS = ['tags', 'retryTagFilter']
 
 function mergeArrays(objValue: any[], srcValue: any[]) {
   if (objValue && srcValue) {
-    return [].concat(objValue, srcValue)
+    return ([] as any[]).concat(objValue, srcValue)
   }
   return undefined
 }

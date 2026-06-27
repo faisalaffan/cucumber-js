@@ -11,7 +11,7 @@ describe('wrapPromiseWithTimeout()', () => {
       })
 
       // Act
-      let error: Error = null
+      let error: Error | null = null
       try {
         await wrapPromiseWithTimeout(promise, 25)
       } catch (e) {
@@ -20,7 +20,7 @@ describe('wrapPromiseWithTimeout()', () => {
 
       // Assert
       expect(error).to.exist()
-      expect(error.message).to.eql('Action did not complete within 25 milliseconds')
+      expect(error!.message).to.eql('Action did not complete within 25 milliseconds')
     })
   })
 
@@ -32,7 +32,7 @@ describe('wrapPromiseWithTimeout()', () => {
       })
 
       // Act
-      let error: Error = null
+      let error: Error | null = null
       try {
         await wrapPromiseWithTimeout(promise, 25, 'custom timeout message')
       } catch (e) {
@@ -41,7 +41,7 @@ describe('wrapPromiseWithTimeout()', () => {
 
       // Assert
       expect(error).to.exist()
-      expect(error.message).to.eql('custom timeout message')
+      expect(error!.message).to.eql('custom timeout message')
     })
   })
 

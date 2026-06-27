@@ -10,8 +10,8 @@ import { create } from './stopwatch'
 export interface IRunOptions {
   defaultTimeout: number
   filterStackTraces: boolean
-  hookParameter: ITestCaseHookParameter
-  step: messages.PickleStep
+  hookParameter?: ITestCaseHookParameter
+  step: messages.PickleStep | null
   stepDefinition: IDefinition
   world: any
 }
@@ -45,12 +45,12 @@ export async function run({
   }
 
   if (doesNotHaveValue(error)) {
-    const timeoutInMilliseconds = valueOrDefault(stepDefinition.options.timeout, defaultTimeout)
+    const timeoutInMilliseconds = stepDefinition.options.timeout ?? defaultTimeout
 
-    if (invocationData.validCodeLengths.includes(stepDefinition.code.length)) {
+    if (invocationData!.validCodeLengths.includes(stepDefinition.code.length)) {
       const data = await runInTestCaseScope({ world }, async () =>
         UserCodeRunner.run({
-          argsArray: invocationData.parameters,
+          argsArray: invocationData!.parameters,
           fn: stepDefinition.code,
           thisArg: world,
           timeoutInMilliseconds,
@@ -59,7 +59,7 @@ export async function run({
       error = data.error
       result = data.result
     } else {
-      error = invocationData.getInvalidCodeLengthMessage()
+      error = invocationData!.getInvalidCodeLengthMessage()
     }
   }
 

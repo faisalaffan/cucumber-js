@@ -61,7 +61,7 @@ Then(
   function (this: World, pickleName: string, stepText: string, status: string) {
     const testStepResults = getTestStepResults(this.lastRun.envelopes, pickleName)
     const testStepResult = testStepResults.find((x) => x.text === stepText)
-    expect(testStepResult.result.status).to.eql(
+    expect(testStepResult!.result.status).to.eql(
       status.toUpperCase() as messages.TestStepResultStatus
     )
   }
@@ -72,7 +72,7 @@ Then(
   function (this: World, pickleName: string, attempt: number, stepText: string, status: string) {
     const testStepResults = getTestStepResults(this.lastRun.envelopes, pickleName, attempt)
     const testStepResult = testStepResults.find((x) => x.text === stepText)
-    expect(testStepResult.result.status).to.eql(
+    expect(testStepResult!.result.status).to.eql(
       status.toUpperCase() as messages.TestStepResultStatus
     )
   }
@@ -83,7 +83,7 @@ Then(
   function (this: World, pickleName: string, hookKeyword: string, status: string) {
     const testStepResults = getTestStepResults(this.lastRun.envelopes, pickleName)
     const testStepResult = testStepResults.find((x) => x.text === hookKeyword)
-    expect(testStepResult.result.status).to.eql(
+    expect(testStepResult!.result.status).to.eql(
       status.toUpperCase() as messages.TestStepResultStatus
     )
   }
@@ -100,8 +100,8 @@ Then(
         '<ref *1> { member: [Circular *1] }'
       )
     }
-    expect(testStepResult.result.status).to.eql(messages.TestStepResultStatus.FAILED)
-    expect(testStepResult.result.message).to.include(errorMessage)
+    expect(testStepResult!.result.status).to.eql(messages.TestStepResultStatus.FAILED)
+    expect(testStepResult!.result.message).to.include(errorMessage)
   }
 )
 
@@ -116,8 +116,8 @@ Then(
   ) {
     const testStepResults = getTestStepResults(this.lastRun.envelopes, pickleName, attempt)
     const testStepResult = testStepResults.find((x) => x.text === stepText)
-    expect(testStepResult.result.status).to.eql(messages.TestStepResultStatus.FAILED)
-    expect(testStepResult.result.message).to.include(errorMessage)
+    expect(testStepResult!.result.status).to.eql(messages.TestStepResultStatus.FAILED)
+    expect(testStepResult!.result.message).to.include(errorMessage)
   }
 )
 
@@ -125,7 +125,7 @@ Then(
   'scenario {string} step {string} has the doc string:',
   function (this: World, pickleName: string, stepText: string, docString: string) {
     const pickleStep = getPickleStep(this.lastRun.envelopes, pickleName, stepText)
-    expect(pickleStep.argument.docString.content).to.eql(docString)
+    expect(pickleStep.argument!.docString!.content).to.eql(docString)
   }
 )
 
@@ -133,7 +133,7 @@ Then(
   'scenario {string} step {string} has the data table:',
   function (this: World, pickleName: string, stepText: string, dataTable: DataTable) {
     const pickleStep = getPickleStep(this.lastRun.envelopes, pickleName, stepText)
-    expect(new DataTable(pickleStep.argument.dataTable)).to.eql(dataTable)
+    expect(new DataTable(pickleStep.argument!.dataTable!)).to.eql(dataTable)
   }
 )
 

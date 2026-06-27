@@ -52,7 +52,7 @@ export class TestCasesPhase implements Phase<RunTestCaseCommand> {
     }
     if (this.running.size === 0) {
       this.idleInterventions++
-      return this.dequeue(this.queue.at(0))
+      return this.dequeue(this.queue.at(0)!)
     }
     return undefined
   }

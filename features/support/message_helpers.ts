@@ -46,8 +46,8 @@ export function getTestCaseResult(
   }
   const matched = query
     .findAllTestCaseStarted()
-    .find((testCaseStarted) => query.findPickleBy(testCaseStarted).name === pickleName)
-  return query.findMostSevereTestStepResultBy(matched)
+    .find((testCaseStarted) => query.findPickleBy(testCaseStarted)?.name === pickleName)
+  return query.findMostSevereTestStepResultBy(matched!)!
 }
 
 export function getTestStepResults(
@@ -91,7 +91,7 @@ export function getTestStepAttachmentsForStep(
   const gherkinDocument = getGherkinDocument(envelopes, pickle.uri)
   const testCase = getTestCase(envelopes, pickle.id)
   const pickleStep = getPickleStepByStepText(pickle, gherkinDocument, stepText)
-  const testStep = testCase.testSteps.find((s) => s.pickleStepId === pickleStep.id)
+  const testStep = testCase.testSteps.find((s) => s.pickleStepId === pickleStep.id)!
   const testCaseStarted = getTestCaseStarted(envelopes, testCase.id)
   return getTestStepAttachments(envelopes, testCaseStarted.id, testStep.id)
 }
@@ -118,7 +118,7 @@ function getAcceptedPickle(envelopes: messages.Envelope[], pickleName: string): 
       `No pickle with name "${pickleName}" in envelopes:\n ${util.inspect(envelopes)}`
     )
   }
-  return pickleEnvelope.pickle
+  return pickleEnvelope!.pickle!
 }
 
 function getGherkinDocument(envelopes: messages.Envelope[], uri: string): messages.GherkinDocument {
@@ -130,7 +130,7 @@ function getGherkinDocument(envelopes: messages.Envelope[], uri: string): messag
       `No gherkinDocument with uri "${uri}" in envelopes:\n ${util.inspect(envelopes)}`
     )
   }
-  return gherkinDocumentEnvelope.gherkinDocument
+  return gherkinDocumentEnvelope!.gherkinDocument!
 }
 
 function getTestCase(envelopes: messages.Envelope[], pickleId: string): messages.TestCase {
@@ -142,7 +142,7 @@ function getTestCase(envelopes: messages.Envelope[], pickleId: string): messages
       `No testCase with pickleId "${pickleId}" in envelopes:\n ${util.inspect(envelopes)}`
     )
   }
-  return testCaseEnvelope.testCase
+  return testCaseEnvelope!.testCase!
 }
 
 function getTestCaseStarted(
@@ -163,7 +163,7 @@ function getTestCaseStarted(
       )}`
     )
   }
-  return testCaseStartedEnvelope.testCaseStarted
+  return testCaseStartedEnvelope!.testCaseStarted!
 }
 
 function getPickleStepByStepText(
@@ -175,7 +175,7 @@ function getPickleStepByStepText(
   return pickle.steps.find((s) => {
     const keyword = getStepKeyword({ pickleStep: s, gherkinStepMap })
     return `${keyword}${s.text}` === stepText
-  })
+  })!
 }
 
 function getTestStepAttachments(
@@ -190,5 +190,5 @@ function getTestStepAttachments(
         e.attachment.testCaseStartedId === testCaseStartedId &&
         e.attachment.testStepId === testStepId
     )
-    .map((e) => e.attachment)
+    .map((e) => e.attachment!)
 }

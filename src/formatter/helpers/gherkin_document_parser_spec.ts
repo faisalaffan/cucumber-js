@@ -20,8 +20,8 @@ describe('GherkinDocumentParser', () => {
       const output = getGherkinStepMap(gherkinDocument)
 
       // Assert
-      const backgroundStep = gherkinDocument.feature.children[0].background.steps[0]
-      const scenarioStep = gherkinDocument.feature.children[1].scenario.steps[0]
+      const backgroundStep = gherkinDocument.feature!.children[0].background!.steps[0]
+      const scenarioStep = gherkinDocument.feature!.children[1].scenario!.steps[0]
       expect(output).to.eql({
         [backgroundStep.id]: backgroundStep,
         [scenarioStep.id]: scenarioStep,
@@ -36,8 +36,8 @@ describe('GherkinDocumentParser', () => {
       const output = getGherkinStepMap(gherkinDocument)
 
       // Assert
-      const backgroundStep = gherkinDocument.feature.children[0].background.steps[0]
-      const outlineStep = gherkinDocument.feature.children[1].scenario.steps[0]
+      const backgroundStep = gherkinDocument.feature!.children[0].background!.steps[0]
+      const outlineStep = gherkinDocument.feature!.children[1].scenario!.steps[0]
       expect(output).to.eql({
         [backgroundStep.id]: backgroundStep,
         [outlineStep.id]: outlineStep,
@@ -52,11 +52,11 @@ describe('GherkinDocumentParser', () => {
       const output = getGherkinStepMap(gherkinDocument)
 
       // Assert
-      const backgroundStep = gherkinDocument.feature.children[0].background.steps[0]
-      const example1When = gherkinDocument.feature.children[1].rule.children[0].scenario.steps[0]
-      const example1Then = gherkinDocument.feature.children[1].rule.children[0].scenario.steps[1]
-      const example2When = gherkinDocument.feature.children[1].rule.children[1].scenario.steps[0]
-      const example2Then = gherkinDocument.feature.children[1].rule.children[1].scenario.steps[1]
+      const backgroundStep = gherkinDocument.feature!.children[0].background!.steps[0]
+      const example1When = gherkinDocument.feature!.children[1].rule!.children[0].scenario!.steps[0]
+      const example1Then = gherkinDocument.feature!.children[1].rule!.children[0].scenario!.steps[1]
+      const example2When = gherkinDocument.feature!.children[1].rule!.children[1].scenario!.steps[0]
+      const example2Then = gherkinDocument.feature!.children[1].rule!.children[1].scenario!.steps[1]
       expect(output).to.eql({
         [backgroundStep.id]: backgroundStep,
         [example1When.id]: example1When,
@@ -74,13 +74,13 @@ describe('GherkinDocumentParser', () => {
       const output = getGherkinStepMap(gherkinDocument)
 
       // Assert
-      const featureBackgroundStep = gherkinDocument.feature.children[0].background.steps[0]
+      const featureBackgroundStep = gherkinDocument.feature!.children[0].background!.steps[0]
       const ruleBackgroundStep =
-        gherkinDocument.feature.children[1].rule.children[0].background.steps[0]
-      const example1When = gherkinDocument.feature.children[1].rule.children[1].scenario.steps[0]
-      const example1Then = gherkinDocument.feature.children[1].rule.children[1].scenario.steps[1]
-      const example2When = gherkinDocument.feature.children[1].rule.children[2].scenario.steps[0]
-      const example2Then = gherkinDocument.feature.children[1].rule.children[2].scenario.steps[1]
+        gherkinDocument.feature!.children[1].rule!.children[0].background!.steps[0]
+      const example1When = gherkinDocument.feature!.children[1].rule!.children[1].scenario!.steps[0]
+      const example1Then = gherkinDocument.feature!.children[1].rule!.children[1].scenario!.steps[1]
+      const example2When = gherkinDocument.feature!.children[1].rule!.children[2].scenario!.steps[0]
+      const example2Then = gherkinDocument.feature!.children[1].rule!.children[2].scenario!.steps[1]
       expect(output).to.eql({
         [featureBackgroundStep.id]: featureBackgroundStep,
         [ruleBackgroundStep.id]: ruleBackgroundStep,
@@ -101,7 +101,7 @@ describe('GherkinDocumentParser', () => {
       const output = getGherkinScenarioMap(gherkinDocument)
 
       // Assert
-      const scenario = gherkinDocument.feature.children[1].scenario
+      const scenario = gherkinDocument.feature!.children[1].scenario!
       expect(output).to.eql({
         [scenario.id]: scenario,
       })
@@ -115,7 +115,7 @@ describe('GherkinDocumentParser', () => {
       const output = getGherkinScenarioMap(gherkinDocument)
 
       // Assert
-      const scenario = gherkinDocument.feature.children[1].scenario
+      const scenario = gherkinDocument.feature!.children[1].scenario!
       expect(output).to.eql({
         [scenario.id]: scenario,
       })
@@ -129,8 +129,8 @@ describe('GherkinDocumentParser', () => {
       const output = getGherkinScenarioMap(gherkinDocument)
 
       // Assert
-      const example1 = gherkinDocument.feature.children[1].rule.children[0].scenario
-      const example2 = gherkinDocument.feature.children[1].rule.children[1].scenario
+      const example1 = gherkinDocument.feature!.children[1].rule!.children[0].scenario!
+      const example2 = gherkinDocument.feature!.children[1].rule!.children[1].scenario!
       expect(output).to.eql({
         [example1.id]: example1,
         [example2.id]: example2,
@@ -145,8 +145,8 @@ describe('GherkinDocumentParser', () => {
       const output = getGherkinScenarioMap(gherkinDocument)
 
       // Assert
-      const example1 = gherkinDocument.feature.children[1].rule.children[1].scenario
-      const example2 = gherkinDocument.feature.children[1].rule.children[2].scenario
+      const example1 = gherkinDocument.feature!.children[1].rule!.children[1].scenario!
+      const example2 = gherkinDocument.feature!.children[1].rule!.children[2].scenario!
       expect(output).to.eql({
         [example1.id]: example1,
         [example2.id]: example2,
@@ -185,9 +185,9 @@ describe('GherkinDocumentParser', () => {
       const output = await getGherkinExampleRuleMap(gherkinDocument)
 
       // Assert
-      const rule = gherkinDocument.feature.children[1].rule
-      const example1 = rule.children[0].scenario
-      const example2 = rule.children[1].scenario
+      const rule = gherkinDocument.feature!.children[1].rule!
+      const example1 = rule.children[0].scenario!
+      const example2 = rule.children[1].scenario!
       expect(output).to.eql({
         [example1.id]: rule,
         [example2.id]: rule,
@@ -202,9 +202,9 @@ describe('GherkinDocumentParser', () => {
       const output = await getGherkinExampleRuleMap(gherkinDocument)
 
       // Assert
-      const rule = gherkinDocument.feature.children[1].rule
-      const example1 = rule.children[1].scenario
-      const example2 = rule.children[2].scenario
+      const rule = gherkinDocument.feature!.children[1].rule!
+      const example1 = rule.children[1].scenario!
+      const example2 = rule.children[2].scenario!
       expect(output).to.eql({
         [example1.id]: rule,
         [example2.id]: rule,
@@ -221,7 +221,7 @@ describe('GherkinDocumentParser', () => {
       const output = await getGherkinScenarioLocationMap(gherkinDocument)
 
       // Assert
-      const scenario = gherkinDocument.feature.children[1].scenario
+      const scenario = gherkinDocument.feature!.children[1].scenario!
       expect(output).to.eql({
         [scenario.id]: scenario.location,
       })
@@ -235,7 +235,7 @@ describe('GherkinDocumentParser', () => {
       const output = await getGherkinScenarioLocationMap(gherkinDocument)
 
       // Assert
-      const scenario = gherkinDocument.feature.children[1].scenario
+      const scenario = gherkinDocument.feature!.children[1].scenario!
       const row1 = scenario.examples[0].tableBody[0]
       const row2 = scenario.examples[0].tableBody[1]
       expect(output).to.eql({
@@ -253,8 +253,8 @@ describe('GherkinDocumentParser', () => {
       const output = await getGherkinScenarioLocationMap(gherkinDocument)
 
       // Assert
-      const example1 = gherkinDocument.feature.children[1].rule.children[0].scenario
-      const example2 = gherkinDocument.feature.children[1].rule.children[1].scenario
+      const example1 = gherkinDocument.feature!.children[1].rule!.children[0].scenario!
+      const example2 = gherkinDocument.feature!.children[1].rule!.children[1].scenario!
       expect(output).to.eql({
         [example1.id]: example1.location,
         [example2.id]: example2.location,
@@ -269,8 +269,8 @@ describe('GherkinDocumentParser', () => {
       const output = await getGherkinScenarioLocationMap(gherkinDocument)
 
       // Assert
-      const example1 = gherkinDocument.feature.children[1].rule.children[1].scenario
-      const example2 = gherkinDocument.feature.children[1].rule.children[2].scenario
+      const example1 = gherkinDocument.feature!.children[1].rule!.children[1].scenario!
+      const example2 = gherkinDocument.feature!.children[1].rule!.children[2].scenario!
       expect(output).to.eql({
         [example1.id]: example1.location,
         [example2.id]: example2.location,

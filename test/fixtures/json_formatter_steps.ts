@@ -1,12 +1,12 @@
 // Tests depend on the lines the steps are defined on
 
-import { InstalledClock } from '@sinonjs/fake-timers'
+import { type Clock } from '@sinonjs/fake-timers'
 import { buildSupportCodeLibrary } from '../runtime_helpers'
 import { SupportCodeLibrary } from '../../src/support_code_library_builder/types'
 import { World } from '../../src'
 
 export function getJsonFormatterSupportCodeLibrary(
-  clock: InstalledClock
+  clock: Clock
 ): SupportCodeLibrary {
   return buildSupportCodeLibrary(__dirname, ({ Given }) => {
     Given('a passing step', function () {

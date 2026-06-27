@@ -74,7 +74,7 @@ async function makeAdapter(
     )
   }
   const snippetBuilder = await FormatterBuilder.getStepDefinitionSnippetBuilder({
-    cwd: environment.cwd,
+    cwd: environment.cwd!,
     snippetInterface: snippetOptions.snippetInterface,
     snippetSyntax: snippetOptions.snippetSyntax,
     supportCodeLibrary,

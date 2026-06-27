@@ -72,7 +72,7 @@ export const publishPlugin: InternalPlugin = {
             'Uploading envelopes to Cucumber Reports with content length:',
             contentLength
           )
-          const uploadResponse = await fetch(uploadUrl, {
+          const uploadResponse = await fetch(uploadUrl!, {
             method: 'PUT',
             headers: {
               'Content-Type': 'application/jsonl',
@@ -89,7 +89,7 @@ export const publishPlugin: InternalPlugin = {
           } else {
             logger.error(
               `Failed to upload report to ${
-                new URL(uploadUrl).origin
+                new URL(uploadUrl!).origin
               } with status ${uploadResponse.status}`
             )
             logger.debug(await uploadResponse.text())

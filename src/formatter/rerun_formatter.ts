@@ -24,8 +24,8 @@ export default class RerunFormatter extends Formatter {
         this.logFailedTestCases()
       }
     })
-    const rerunOptions = valueOrDefault(options.parsedArgvOptions.rerun, {})
-    this.separator = valueOrDefault(rerunOptions.separator, DEFAULT_SEPARATOR)
+    const rerunOptions = options.parsedArgvOptions.rerun ?? {}
+    this.separator = rerunOptions.separator ?? DEFAULT_SEPARATOR
   }
 
   getFailureMap(): UriToLinesMap {

@@ -31,7 +31,7 @@ function buildEmptyMapping(stepDefinitions: StepDefinition[]): Record<string, IU
   const mapping: Record<string, IUsage> = {}
   stepDefinitions.forEach((stepDefinition) => {
     mapping[stepDefinition.id] = {
-      code: stepDefinition.unwrappedCode.toString(),
+      code: stepDefinition.unwrappedCode?.toString() ?? '',
       line: stepDefinition.line,
       pattern: stepDefinition.expression.source,
       patternType: stepDefinition.expression.constructor.name,
@@ -57,7 +57,7 @@ function buildMapping({
     const pickleStepMap = getPickleStepMap(testCaseAttempt.pickle)
     const gherkinStepMap = getGherkinStepMap(testCaseAttempt.gherkinDocument)
     testCaseAttempt.testCase.testSteps.forEach((testStep) => {
-      if (doesHaveValue(testStep.pickleStepId) && testStep.stepDefinitionIds.length === 1) {
+      if (doesHaveValue(testStep.pickleStepId) && doesHaveValue(testStep.stepDefinitionIds) && testStep.stepDefinitionIds.length === 1) {
         const stepDefinitionId = testStep.stepDefinitionIds[0]
         const pickleStep = pickleStepMap[testStep.pickleStepId]
         const gherkinStep = gherkinStepMap[pickleStep.astNodeIds[0]]
@@ -70,8 +70,9 @@ function buildMapping({
         if (!unexecutedStatuses.includes(status) && doesHaveValue(duration)) {
           match.duration = duration
         }
-        if (doesHaveValue(mapping[stepDefinitionId])) {
-          mapping[stepDefinitionId].matches.push(match)
+        const mappedUsage = mapping[stepDefinitionId]
+        if (doesHaveValue(mappedUsage)) {
+          mappedUsage.matches.push(match)
         }
       }
     })
@@ -98,7 +99,7 @@ function buildResult(mapping: Record<string, IUsage>): IUsage[] {
       })
       const result = { matches: sortedMatches, ...rest }
       const durations: messages.Duration[] = matches
-        .filter((m) => m.duration != null)
+        .filter((m): m is IUsageMatch & { duration: messages.Duration } => m.duration != null)
         .map((m) => m.duration)
       if (durations.length > 0) {
         const totalMilliseconds = durations.reduce(

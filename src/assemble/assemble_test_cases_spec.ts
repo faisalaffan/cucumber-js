@@ -6,7 +6,7 @@ import {
   type Pickle,
   type TestCase,
 } from '@cucumber/messages'
-import FakeTimers, { type InstalledClock } from '@sinonjs/fake-timers'
+import FakeTimers, { type Clock } from '@sinonjs/fake-timers'
 import { expect } from 'chai'
 import { afterEach, beforeEach, describe, it } from 'mocha'
 import { parse } from '../../test/gherkin_helpers'
@@ -46,7 +46,7 @@ async function testAssembleTestCases({
 }
 
 describe('assembleTestCases', () => {
-  let clock: InstalledClock
+  let clock: Clock
 
   beforeEach(() => {
     clock = FakeTimers.withGlobal(timeMethods).install()
@@ -160,7 +160,7 @@ describe('assembleTestCases', () => {
           supportCodeLibrary,
         })
 
-        expect(envelopes[0].testCase.testSteps[0].stepMatchArgumentsLists).to.deep.eq([
+        expect(envelopes[0].testCase!.testSteps[0].stepMatchArgumentsLists).to.deep.eq([
           {
             stepMatchArguments: [
               {

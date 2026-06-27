@@ -23,11 +23,11 @@ function getStepMessage(testStep: IParsedTestStep): string | undefined {
   switch (testStep.result.status) {
     case messages.TestStepResultStatus.AMBIGUOUS:
     case messages.TestStepResultStatus.FAILED:
-      return testStep.result.message
+      return testStep.result.message ?? ''
     case messages.TestStepResultStatus.UNDEFINED:
       return `${
         'Undefined. Implement with the following snippet:' + '\n\n'
-      }${indentString(testStep.snippet, 2)}\n`
+      }${indentString(testStep.snippet!, 2)}\n`
     case messages.TestStepResultStatus.PENDING:
       return 'Pending'
   }
@@ -54,11 +54,11 @@ function formatStep({ colorFns, testStep, printAttachments }: IFormatStepRequest
     text += colorFn(` (${name})`)
   }
   if (doesHaveValue(actionLocation)) {
-    text += ` # ${colorFns.location(formatLocation(actionLocation))}`
+    text += ` # ${colorFns.location(formatLocation(actionLocation!))}`
   }
   text += '\n'
   if (doesHaveValue(testStep.argument)) {
-    const argumentsText = formatStepArgument(testStep.argument)
+    const argumentsText = formatStepArgument(testStep.argument!)
     text += indentString(`${colorFn(argumentsText)}\n`, 4)
   }
   if (valueOrDefault(printAttachments, true)) {
@@ -101,7 +101,7 @@ export function formatTestCaseAttempt({
   })
   let text = `Scenario: ${parsed.testCase.name}`
   text += getAttemptText(parsed.testCase.attempt, testCaseAttempt.willBeRetried)
-  text += ` # ${colorFns.location(formatLocation(parsed.testCase.sourceLocation))}\n`
+  text += ` # ${colorFns.location(formatLocation(parsed.testCase.sourceLocation!))}\n`
   parsed.testSteps.forEach((testStep) => {
     text += formatStep({ colorFns, testStep, printAttachments })
   })

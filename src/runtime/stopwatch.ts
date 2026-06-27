@@ -17,13 +17,13 @@ class StopwatchImpl implements IStopwatch {
   constructor(private base: Duration = { seconds: 0, nanos: 0 }) {}
 
   start(): IStopwatch {
-    this.started = methods.performance.now()
+    this.started = methods.performance!.now()
     return this
   }
 
   stop(): IStopwatch {
     this.base = this.duration()
-    this.started = undefined
+    this.started = undefined as unknown as number
     return this
   }
 
@@ -33,11 +33,11 @@ class StopwatchImpl implements IStopwatch {
     }
     return TimeConversion.addDurations(
       this.base,
-      TimeConversion.millisecondsToDuration(methods.performance.now() - this.started)
+      TimeConversion.millisecondsToDuration(methods.performance!.now() - this.started)
     )
   }
 }
 
 export const create = (base?: Duration): IStopwatch => new StopwatchImpl(base)
 
-export const timestamp = () => TimeConversion.millisecondsSinceEpochToTimestamp(methods.Date.now())
+export const timestamp = () => TimeConversion.millisecondsSinceEpochToTimestamp(methods.Date!.now())

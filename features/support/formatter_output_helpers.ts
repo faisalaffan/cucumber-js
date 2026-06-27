@@ -19,19 +19,20 @@ function normalizeExceptionAndUri(exception: string, cwd: string): string {
 }
 
 function normalizeMessage(obj: messages.Envelope[keyof messages.Envelope], cwd: string): void {
-  if (isObject(obj)) {
-    if (typeof obj.uri === 'string') {
-      obj.uri = normalizeExceptionAndUri(obj.uri, cwd)
+  const record = obj as Record<string, unknown> | null | undefined
+  if (isObject(record)) {
+    if (typeof record.uri === 'string') {
+      record.uri = normalizeExceptionAndUri(record.uri, cwd)
     }
-    if (isObject(obj.sourceReference) && typeof obj.sourceReference.uri === 'string') {
-      obj.sourceReference.uri = normalizeExceptionAndUri(obj.sourceReference.uri, cwd)
+    if (isObject(record.sourceReference) && typeof record.sourceReference.uri === 'string') {
+      record.sourceReference.uri = normalizeExceptionAndUri(record.sourceReference.uri, cwd)
     }
-    if (isObject(obj.testStepResult)) {
-      if (isObject(obj.testStepResult.duration)) {
-        obj.testStepResult.duration.nanos = 0
+    if (isObject(record.testStepResult)) {
+      if (isObject(record.testStepResult.duration)) {
+        record.testStepResult.duration.nanos = 0
       }
-      if (typeof obj.testStepResult.message === 'string') {
-        obj.testStepResult.message = normalizeExceptionAndUri(obj.testStepResult.message, cwd)
+      if (typeof record.testStepResult.message === 'string') {
+        record.testStepResult.message = normalizeExceptionAndUri(record.testStepResult.message, cwd)
       }
     }
   }

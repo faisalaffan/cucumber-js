@@ -63,7 +63,7 @@ describe('emit_support_code_messages', () => {
       await emitMetaMessage(eventBroadcaster, {})
 
       expect(envelopes).to.have.length(1)
-      expect(envelopes[0].meta.implementation.name).to.eq('cucumber-js')
+      expect(envelopes[0].meta!.implementation.name).to.eq('cucumber-js')
     })
   })
 
@@ -252,7 +252,6 @@ describe('emit_support_code_messages', () => {
             id: '1',
             type: HookType.AFTER_TEST_CASE,
             name: 'after hook',
-            tagExpression: undefined,
             sourceReference: {
               uri: 'features/support/hooks.js',
               location: {
@@ -265,8 +264,6 @@ describe('emit_support_code_messages', () => {
           hook: {
             id: '2',
             type: HookType.AFTER_TEST_CASE,
-            name: undefined,
-            tagExpression: undefined,
             sourceReference: {
               uri: 'features/support/hooks.js',
               location: {
@@ -321,7 +318,6 @@ describe('emit_support_code_messages', () => {
           hook: {
             id: '0',
             type: HookType.BEFORE_TEST_RUN,
-            name: undefined,
             sourceReference: {
               uri: 'features/support/run-hooks.js',
               location: {
@@ -347,7 +343,6 @@ describe('emit_support_code_messages', () => {
           hook: {
             id: '2',
             type: HookType.AFTER_TEST_RUN,
-            name: undefined,
             sourceReference: {
               uri: 'features/support/run-hooks.js',
               location: {

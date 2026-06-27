@@ -1,6 +1,6 @@
 import { PassThrough } from 'node:stream'
 import * as messages from '@cucumber/messages'
-import FakeTimers, { type InstalledClock } from '@sinonjs/fake-timers'
+import FakeTimers, { type Clock } from '@sinonjs/fake-timers'
 import { expect } from 'chai'
 import { afterEach, beforeEach, describe, it } from 'mocha'
 import { getBaseSupportCodeLibrary } from '../../../test/fixtures/steps'
@@ -61,7 +61,7 @@ async function testFormatSummary({
 }
 
 describe('SummaryHelpers', () => {
-  let clock: InstalledClock
+  let clock: Clock
 
   beforeEach(() => {
     clock = FakeTimers.withGlobal(timeMethods).install()

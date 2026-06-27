@@ -36,14 +36,14 @@ describe('AttachmentManager', () => {
           // Arrange
           const attachments: IAttachment[] = []
           const attachmentManager = new AttachmentManager((x) => attachments.push(x))
-          let error: Error
+          let error!: Error
           let result: any
 
           // Act
           try {
             result = attachmentManager.create(Buffer.from('my string'))
           } catch (e) {
-            error = e
+            error = e as Error
           }
 
           // Assert
@@ -232,14 +232,14 @@ describe('AttachmentManager', () => {
           const attachments: IAttachment[] = []
           const attachmentManager = new AttachmentManager((x) => attachments.push(x))
           const readableStream = new stream.PassThrough()
-          let error: Error
+          let error!: Error
           let result: any
 
           // Act
           try {
             result = attachmentManager.create(readableStream)
           } catch (e) {
-            error = e
+            error = e as Error
           }
 
           // Assert
@@ -427,7 +427,7 @@ describe('AttachmentManager', () => {
         // Arrange
         const attachments: IAttachment[] = []
         const attachmentManager = new AttachmentManager((x) => attachments.push(x))
-        let error: Error
+        let error!: Error
         let result: any
 
         // Act
@@ -435,7 +435,7 @@ describe('AttachmentManager', () => {
           const obj = {}
           result = attachmentManager.create(obj as Readable, 'object/special')
         } catch (e) {
-          error = e
+          error = e as Error
         }
 
         // Assert

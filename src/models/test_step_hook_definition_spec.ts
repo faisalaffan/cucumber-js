@@ -10,7 +10,7 @@ describe('TestStepHookDefinition', () => {
         // Arrange
         const pickle = await getPickleWithTags([])
         const testStepHookDefinition = new TestStepHookDefinition({
-          code: undefined,
+          code: (() => {}) as Function,
           id: '',
           line: 0,
           order: 0,
@@ -31,7 +31,7 @@ describe('TestStepHookDefinition', () => {
         // Arrange
         const pickle = await getPickleWithTags(['@tagA'])
         const testStepHookDefinition = new TestStepHookDefinition({
-          code: undefined,
+          code: (() => {}) as Function,
           id: '',
           line: 0,
           order: 0,
@@ -52,7 +52,7 @@ describe('TestStepHookDefinition', () => {
         // Arrange
         const pickle = await getPickleWithTags([])
         const testStepHookDefinition = new TestStepHookDefinition({
-          code: undefined,
+          code: (() => {}) as Function,
           id: '',
           line: 0,
           order: 0,

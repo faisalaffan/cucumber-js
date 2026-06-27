@@ -41,7 +41,7 @@ export async function parse({
     let gherkinDocument: messages.GherkinDocument
     const pickles: messages.Pickle[] = []
     const envelopes: messages.Envelope[] = []
-    const messageStream = GherkinStreams.fromSources(sources, options)
+    const messageStream = GherkinStreams.fromSources(sources, options!)
     messageStream.on('data', (envelope: messages.Envelope) => {
       envelopes.push(envelope)
       if (doesHaveValue(envelope.source)) {

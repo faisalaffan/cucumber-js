@@ -10,10 +10,8 @@ describe('formatError', () => {
         fn()
         return undefined
       } catch (error) {
-        const {
-          exception: { type, message },
-        } = formatError(error, false)
-        return { type, message }
+        const result = formatError(error, false)
+        return { type: result.exception!.type, message: result.exception!.message }
       }
     }
 
@@ -70,10 +68,8 @@ describe('formatError', () => {
             fn()
             return undefined
           } catch (error) {
-            const {
-              exception: { stackTrace },
-            } = formatError(error, filterStackTraces)
-            return stackTrace
+            const result = formatError(error, filterStackTraces)
+            return result.exception!.stackTrace
           }
         }
 
@@ -98,7 +94,7 @@ describe('formatError', () => {
           const result = testFormatError(() => {
             assert.equal(1, 2, 'number go up')
           })
-          const sanitised = stripVTControlCharacters(result)
+          const sanitised = stripVTControlCharacters(result!)
           expect(sanitised).to.have.string('number go up')
           expect(sanitised).to.have.string('+ expected')
           expect(sanitised).to.have.string('- actual')
@@ -131,8 +127,8 @@ describe('formatError', () => {
 
       const { message, exception } = formatError(wrapper, false)
 
-      expect(exception.stackTrace).to.have.string('Error: Wrapper message')
-      expect(exception.stackTrace).to.have.string('Caused by: Error: Original cause')
+      expect(exception!.stackTrace).to.have.string('Error: Wrapper message')
+      expect(exception!.stackTrace).to.have.string('Caused by: Error: Original cause')
       expect(message).to.have.string('Caused by: Error: Original cause')
     })
 
@@ -142,7 +138,7 @@ describe('formatError', () => {
 
       const { exception } = formatError(wrapper, false)
 
-      const causeBlock = exception.stackTrace.slice(exception.stackTrace.indexOf('Caused by:'))
+      const causeBlock = exception!.stackTrace!.slice(exception!.stackTrace!.indexOf('Caused by:'))
       expect(causeBlock).to.have.string(' at ')
     })
 
@@ -153,9 +149,9 @@ describe('formatError', () => {
 
       const { exception } = formatError(wrapper, false)
 
-      expect(exception.stackTrace).to.have.string('Error: Wrapper message')
-      expect(exception.stackTrace).to.have.string('Caused by: Error: Middle cause')
-      expect(exception.stackTrace).to.have.string('Caused by: Error: Root cause')
+      expect(exception!.stackTrace).to.have.string('Error: Wrapper message')
+      expect(exception!.stackTrace).to.have.string('Caused by: Error: Middle cause')
+      expect(exception!.stackTrace).to.have.string('Caused by: Error: Root cause')
     })
 
     it('handles a non-Error cause', () => {
@@ -163,7 +159,7 @@ describe('formatError', () => {
 
       const { exception } = formatError(wrapper, false)
 
-      expect(exception.stackTrace).to.have.string('Caused by: a string reason')
+      expect(exception!.stackTrace).to.have.string('Caused by: a string reason')
     })
 
     it('stops at the maximum cause depth', () => {
@@ -174,7 +170,7 @@ describe('formatError', () => {
 
       const { exception } = formatError(error, false)
 
-      expect(exception.stackTrace).to.have.string('... (further causes truncated)')
+      expect(exception!.stackTrace).to.have.string('... (further causes truncated)')
     })
 
     it('detects circular cause references', () => {
@@ -184,7 +180,7 @@ describe('formatError', () => {
 
       const { exception } = formatError(b, false)
 
-      expect(exception.stackTrace).to.have.string('... (circular reference)')
+      expect(exception!.stackTrace).to.have.string('... (circular reference)')
     })
 
     it('does nothing when cause is absent', () => {
@@ -192,7 +188,7 @@ describe('formatError', () => {
 
       const { exception } = formatError(plain, false)
 
-      expect(exception.stackTrace).to.not.have.string('Caused by:')
+      expect(exception!.stackTrace).to.not.have.string('Caused by:')
     })
   })
 })

@@ -41,9 +41,9 @@ export async function convertConfiguration(
 }
 
 function convertFormats(flatConfiguration: IConfiguration, env: NodeJS.ProcessEnv) {
-  const splitFormats: string[][] = flatConfiguration.format.map((item) =>
+  const splitFormats = flatConfiguration.format.map((item) =>
     Array.isArray(item) ? item : splitFormatDescriptor(item)
-  )
+  ) as string[][]
   return {
     stdout: [...splitFormats].reverse().find(([, target]) => !target)?.[0] ?? 'progress',
     files: splitFormats
@@ -66,8 +66,8 @@ function makePublishConfig(
     return false
   }
   return {
-    url: env.CUCUMBER_PUBLISH_URL,
-    token: env.CUCUMBER_PUBLISH_TOKEN,
+    url: env.CUCUMBER_PUBLISH_URL!,
+    token: env.CUCUMBER_PUBLISH_TOKEN!,
   }
 }
 

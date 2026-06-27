@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import * as messages from '@cucumber/messages'
 import { type Envelope, IdGenerator } from '@cucumber/messages'
-import FakeTimers, { type InstalledClock } from '@sinonjs/fake-timers'
+import FakeTimers, { type Clock } from '@sinonjs/fake-timers'
 import { expect } from 'chai'
 import { afterEach, beforeEach, describe, it } from 'mocha'
 import sinon from 'sinon'
@@ -57,9 +57,9 @@ async function testRunner(options: {
     newId,
     pickle: options.pickle,
     testCase,
-    retries: valueOrDefault(options.retries, 0),
+    retries: options.retries ?? 0,
     filterStackTraces: false,
-    skip: valueOrDefault(options.skip, false),
+    skip: options.skip ?? false,
     supportCodeLibrary: options.supportCodeLibrary,
     worldParameters: {},
     snippetBuilder,
@@ -76,7 +76,7 @@ function predictableTimestamp(counter: number): messages.Timestamp {
 }
 
 describe('TestCaseRunner', () => {
-  let clock: InstalledClock
+  let clock: Clock
 
   beforeEach(() => {
     clock = FakeTimers.withGlobal(timeMethods).install()
@@ -187,7 +187,7 @@ describe('TestCaseRunner', () => {
 
         // Assert
         expect(envelopes).to.have.lengthOf(4)
-        expect(envelopes[2].testStepFinished.testStepResult).to.eql(failingTestResult)
+        expect(envelopes[2].testStepFinished!.testStepResult).to.eql(failingTestResult)
         expect(result).to.eql(messages.TestStepResultStatus.FAILED)
       })
 
@@ -251,8 +251,8 @@ describe('TestCaseRunner', () => {
           status: messages.TestStepResultStatus.AMBIGUOUS,
           duration: messages.TimeConversion.millisecondsToDuration(0),
         }
-        expect(envelopes[2].testStepFinished.testStepResult).to.eql(expected)
-        expect(result).to.eql(envelopes[2].testStepFinished.testStepResult.status)
+        expect(envelopes[2].testStepFinished!.testStepResult).to.eql(expected)
+        expect(result).to.eql(envelopes[2].testStepFinished!.testStepResult.status)
       })
     })
 
@@ -277,12 +277,12 @@ describe('TestCaseRunner', () => {
 
         // Assert
         expect(envelopes).to.have.lengthOf(5)
-        expect(envelopes[2].suggestion.snippets).to.have.lengthOf(1)
-        expect(envelopes[3].testStepFinished.testStepResult).to.eql({
+        expect(envelopes[2].suggestion!.snippets).to.have.lengthOf(1)
+        expect(envelopes[3].testStepFinished!.testStepResult).to.eql({
           status: messages.TestStepResultStatus.UNDEFINED,
           duration: messages.TimeConversion.millisecondsToDuration(0),
         })
-        expect(result).to.eql(envelopes[3].testStepFinished.testStepResult.status)
+        expect(result).to.eql(envelopes[3].testStepFinished!.testStepResult.status)
       })
     })
 
@@ -462,8 +462,8 @@ describe('TestCaseRunner', () => {
           status: messages.TestStepResultStatus.SKIPPED,
           duration: messages.TimeConversion.millisecondsToDuration(0),
         }
-        expect(envelopes[2].testStepFinished.testStepResult).to.eql(expected)
-        expect(result).to.eql(envelopes[2].testStepFinished.testStepResult.status)
+        expect(envelopes[2].testStepFinished!.testStepResult).to.eql(expected)
+        expect(result).to.eql(envelopes[2].testStepFinished!.testStepResult.status)
       })
     })
 
@@ -494,7 +494,7 @@ describe('TestCaseRunner', () => {
 
         // Assert
         expect(envelopes).to.have.lengthOf(8)
-        expect(result).to.eql(envelopes[6].testStepFinished.testStepResult.status)
+        expect(result).to.eql(envelopes[6].testStepFinished!.testStepResult.status)
       })
     })
 
@@ -528,13 +528,13 @@ describe('TestCaseRunner', () => {
 
         // Assert
         expect(envelopes).to.have.lengthOf(4)
-        expect(result).to.eql(envelopes[2].testStepFinished.testStepResult.status)
+        expect(result).to.eql(envelopes[2].testStepFinished!.testStepResult.status)
         expect(beforeStep).to.have.been.calledOnceWith({
           gherkinDocument,
           pickle,
           pickleStep: pickle.steps[0],
-          testCaseStartedId: envelopes[1].testStepStarted.testCaseStartedId,
-          testStepId: envelopes[1].testStepStarted.testStepId,
+          testCaseStartedId: envelopes[1].testStepStarted!.testCaseStartedId,
+          testStepId: envelopes[1].testStepStarted!.testStepId,
           result: undefined,
           error: undefined,
         })
@@ -542,9 +542,9 @@ describe('TestCaseRunner', () => {
           gherkinDocument,
           pickle,
           pickleStep: pickle.steps[0],
-          testCaseStartedId: envelopes[2].testStepFinished.testCaseStartedId,
-          testStepId: envelopes[2].testStepFinished.testStepId,
-          result: envelopes[2].testStepFinished.testStepResult,
+          testCaseStartedId: envelopes[2].testStepFinished!.testCaseStartedId,
+          testStepId: envelopes[2].testStepFinished!.testStepId,
+          result: envelopes[2].testStepFinished!.testStepResult,
           error: undefined,
         })
       })

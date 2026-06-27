@@ -105,7 +105,7 @@ function makeSteps({
       pickleStepId: pickleStep.id,
       stepDefinitionIds: stepDefinitions.map((stepDefinition) => stepDefinition.id),
       stepMatchArgumentsLists: stepDefinitions.map((stepDefinition) => {
-        const result = stepDefinition.expression.match(pickleStep.text)
+        const result = stepDefinition.expression.match(pickleStep.text) ?? []
         return {
           stepMatchArguments: result.map((arg) => {
             return {

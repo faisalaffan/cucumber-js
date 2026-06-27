@@ -20,7 +20,7 @@ export function getStepKeywordType({
 }: IGetStepKeywordTypeOptions): KeywordType {
   const dialect: Dialect = dialects[language]
   const stepKeywords = ['given', 'when', 'then', 'and', 'but'] as const
-  const type = stepKeywords.find((key) => dialect[key].includes(keyword))
+  const type = stepKeywords.find((key) => dialect[key].includes(keyword)) ?? 'given'
   switch (type) {
     case 'when':
       return KeywordType.Event

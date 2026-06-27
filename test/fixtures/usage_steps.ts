@@ -1,11 +1,11 @@
 // Tests depend on the lines the steps are defined on
 
-import { InstalledClock } from '@sinonjs/fake-timers'
+import { type Clock } from '@sinonjs/fake-timers'
 import { buildSupportCodeLibrary } from '../runtime_helpers'
 import { SupportCodeLibrary } from '../../src/support_code_library_builder/types'
 
 export function getUsageSupportCodeLibrary(
-  clock: InstalledClock
+  clock: Clock
 ): SupportCodeLibrary {
   return buildSupportCodeLibrary(__dirname, ({ Given }) => {
     Given('abc', function () {

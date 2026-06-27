@@ -10,7 +10,7 @@ describe('TestCaseHookDefinition', () => {
         // Arrange
         const pickle = await getPickleWithTags([])
         const testCaseHookDefinition = new TestCaseHookDefinition({
-          code: undefined,
+          code: (() => {}) as Function,
           id: '',
           line: 0,
           order: 0,
@@ -31,7 +31,7 @@ describe('TestCaseHookDefinition', () => {
         // Arrange
         const pickle = await getPickleWithTags(['@tagA'])
         const testCaseHookDefinition = new TestCaseHookDefinition({
-          code: undefined,
+          code: (() => {}) as Function,
           id: '',
           line: 0,
           order: 0,
@@ -52,7 +52,7 @@ describe('TestCaseHookDefinition', () => {
         // Arrange
         const pickle = await getPickleWithTags([])
         const testCaseHookDefinition = new TestCaseHookDefinition({
-          code: undefined,
+          code: (() => {}) as Function,
           id: '',
           line: 0,
           order: 0,

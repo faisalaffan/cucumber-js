@@ -24,7 +24,7 @@ type DefineSupportCodeFunction = (methods: IDefineSupportCodeMethods) => void
 
 export function buildSupportCodeLibrary(
   cwd: string | DefineSupportCodeFunction = __dirname,
-  fn: DefineSupportCodeFunction = null
+  fn: DefineSupportCodeFunction | null = null
 ): SupportCodeLibrary {
   if (typeof cwd === 'function') {
     fn = cwd

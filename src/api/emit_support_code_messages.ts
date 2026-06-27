@@ -6,6 +6,7 @@ import { type Envelope, HookType, type IdGenerator } from '@cucumber/messages'
 import type { SupportCodeLibrary } from '../support_code_library_builder/types'
 import type { ILineAndUri } from '../types'
 import { version } from '../version'
+import { doesNotHaveValue } from '../value_checker'
 
 interface OrderedEnvelope {
   order: number
@@ -66,15 +67,18 @@ function collectParameterTypeEnvelopes(
       continue
     }
     const source = supportCodeLibrary.parameterTypeRegistry.lookupSource(parameterType)
+    if (doesNotHaveValue(source)) {
+      continue
+    }
     ordered.push({
       order: source.order,
       envelope: {
         parameterType: {
           id: newId(),
-          name: parameterType.name,
-          preferForRegularExpressionMatch: parameterType.preferForRegexpMatch,
+          name: parameterType.name ?? '',
+          preferForRegularExpressionMatch: parameterType.preferForRegexpMatch ?? false,
           regularExpressions: parameterType.regexpStrings,
-          useForSnippets: parameterType.useForSnippets,
+          useForSnippets: parameterType.useForSnippets ?? false,
           sourceReference: makeSourceReference(source),
         },
       },
@@ -122,10 +126,9 @@ function collectHookEnvelopes(
           hook: {
             id: hook.id,
             type,
-            name: hook.name,
-            ...('tagExpression' in hook && {
-              tagExpression: hook.tagExpression,
-            }),
+            ...(hook.name && { name: hook.name }),
+            ...('tagExpression' in hook &&
+              hook.tagExpression && { tagExpression: hook.tagExpression }),
             sourceReference: makeSourceReference(hook),
           },
         } satisfies Envelope,

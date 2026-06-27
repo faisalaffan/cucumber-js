@@ -113,8 +113,8 @@ describe('Cucumber Compatibility Kit', () => {
 })
 
 function reorderEnvelopes(envelopes: ReadonlyArray<Envelope>): ReadonlyArray<Envelope> {
-  let testRunStartedEnvelope: Envelope
-  let testCaseStartedEnvelope: Envelope
+  let testRunStartedEnvelope!: Envelope
+  let testCaseStartedEnvelope!: Envelope
 
   const result: Envelope[] = []
   const moveAfterTestRunStarted: Envelope[] = []

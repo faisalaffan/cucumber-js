@@ -64,10 +64,8 @@ export class Worker {
           argsArray: [],
           fn: hookDefinition.code,
           thisArg: context,
-          timeoutInMilliseconds: valueOrDefault(
-            hookDefinition.options.timeout,
-            this.supportCodeLibrary.defaultTimeout
-          ),
+          timeoutInMilliseconds:
+            hookDefinition.options.timeout ?? this.supportCodeLibrary.defaultTimeout,
         })
       )
       const duration = stopwatch.stop().duration()
