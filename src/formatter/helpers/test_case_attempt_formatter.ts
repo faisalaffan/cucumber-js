@@ -17,6 +17,7 @@ const CHARACTERS: Map<messages.TestStepResultStatus, string> = new Map([
   [messages.TestStepResultStatus.PENDING, '?'],
   [messages.TestStepResultStatus.SKIPPED, '-'],
   [messages.TestStepResultStatus.UNDEFINED, '?'],
+  [messages.TestStepResultStatus.UNKNOWN, '?'],
 ])
 
 function getStepMessage(testStep: IParsedTestStep): string | undefined {
