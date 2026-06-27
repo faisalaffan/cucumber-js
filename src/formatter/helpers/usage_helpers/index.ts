@@ -91,10 +91,15 @@ function buildResult(mapping: Record<string, IUsage>): IUsage[] {
     .map((stepDefinitionId) => {
       const { matches, ...rest } = mapping[stepDefinitionId]
       const sortedMatches = matches.sort((a: IUsageMatch, b: IUsageMatch) => {
-        if (a.duration === b.duration) {
+        const aDuration = normalizeDuration(a.duration)
+        const bDuration = normalizeDuration(b.duration)
+        if (aDuration === bDuration) {
+          if (a.text === b.text) {
+            return a.line - b.line
+          }
           return a.text < b.text ? -1 : 1
         }
-        return normalizeDuration(b.duration) - normalizeDuration(a.duration)
+        return bDuration - aDuration
       })
       const result = { matches: sortedMatches, ...rest }
       const durations: messages.Duration[] = matches
