@@ -152,16 +152,20 @@ Running from: ${__dirname}
       timestamp: timestamp(),
     },
   } satisfies Envelope)
-  const success = await runtime.run()
-  eventBroadcaster.emit('envelope', {
-    testRunFinished: {
-      testRunStartedId,
-      timestamp: timestamp(),
-      success,
-    },
-  } satisfies Envelope)
-  await pluginManager.cleanup()
-  await cleanupFormatters()
+  let success = false
+  try {
+    success = await runtime.run()
+  } finally {
+    eventBroadcaster.emit('envelope', {
+      testRunFinished: {
+        testRunStartedId,
+        timestamp: timestamp(),
+        success,
+      },
+    } satisfies Envelope)
+    await pluginManager.cleanup()
+    await cleanupFormatters()
+  }
 
   return {
     success: success && !formatterStreamError,
