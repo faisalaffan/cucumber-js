@@ -100,6 +100,12 @@ export default class EventDataCollector {
   storeAttachment(attachment: messages.Attachment): void {
     const { testCaseStartedId, testStepId } = attachment
     if (doesHaveValue(testCaseStartedId) && doesHaveValue(testStepId)) {
+      if (doesNotHaveValue(this.testCaseAttemptDataMap[testCaseStartedId])) {
+        console.warn(
+          `Warning: attachment envelope received before TestCaseStarted for ${testCaseStartedId} — discarding`
+        )
+        return
+      }
       const { stepAttachments } = this.testCaseAttemptDataMap[testCaseStartedId]
       if (doesNotHaveValue(stepAttachments[testStepId])) {
         stepAttachments[testStepId] = []
@@ -113,10 +119,22 @@ export default class EventDataCollector {
     testStepId,
     testStepResult,
   }: messages.TestStepFinished): void {
+    if (doesNotHaveValue(this.testCaseAttemptDataMap[testCaseStartedId])) {
+      console.warn(
+        `Warning: TestStepFinished envelope received before TestCaseStarted for ${testCaseStartedId} — discarding`
+      )
+      return
+    }
     this.testCaseAttemptDataMap[testCaseStartedId].stepResults[testStepId] = testStepResult
   }
 
   storeTestCaseResult({ testCaseStartedId, willBeRetried }: messages.TestCaseFinished): void {
+    if (doesNotHaveValue(this.testCaseAttemptDataMap[testCaseStartedId])) {
+      console.warn(
+        `Warning: TestCaseFinished envelope received before TestCaseStarted for ${testCaseStartedId} — discarding`
+      )
+      return
+    }
     const stepResults = Object.values(this.testCaseAttemptDataMap[testCaseStartedId].stepResults)
     this.testCaseAttemptDataMap[testCaseStartedId].worstTestStepResult =
       messages.getWorstTestStepResult(stepResults)
