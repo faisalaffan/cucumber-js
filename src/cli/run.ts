@@ -31,7 +31,7 @@ export default async function run(): Promise<void> {
   try {
     result = await cli.run()
   } catch (error) {
-    logErrorMessageAndExit(error)
+    logErrorMessageAndExit(error instanceof Error ? error.stack ?? error.message : String(error))
   }
 
   const exitCode = result.success ? 0 : 1

@@ -27,7 +27,13 @@ export default {
 
     return async () => {
       externaliseStream.end()
-      await promisify(finished)(htmlStream)
+      const ac = new AbortController()
+      const timeout = setTimeout(() => ac.abort(), 30_000)
+      try {
+        await promisify(finished)(htmlStream, { signal: ac.signal })
+      } finally {
+        clearTimeout(timeout)
+      }
     }
   },
   optionsKey: 'html',
