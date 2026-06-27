@@ -310,15 +310,10 @@ export default class JsonFormatter extends Formatter {
     scenario: messages.Scenario
   ): IJsonTag {
     const byAstNodeId = (tag: messages.Tag): boolean => tag.id === tagData.astNodeId
-    const flatten = (acc: messages.Tag[], val: messages.Tag[]): messages.Tag[] => acc.concat(val)
-
     const tag =
       feature.tags.find(byAstNodeId) ||
       scenario.tags.find(byAstNodeId) ||
-      scenario.examples
-        .map((e) => e.tags)
-        .reduce(flatten, [])
-        .find(byAstNodeId)
+      scenario.examples?.flatMap((e) => e.tags).find(byAstNodeId)
 
     return {
       name: tagData.name,
