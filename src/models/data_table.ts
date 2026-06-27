@@ -13,6 +13,7 @@ export default class DataTable {
 
   hashes(): Record<string, string>[] {
     const copy = this.raw()
+    if (copy.length === 0) return []
     const keys = copy[0]
     const valuesArray = copy.slice(1)
     return valuesArray.map((values) => {
@@ -50,6 +51,7 @@ export default class DataTable {
   }
 
   transpose(): DataTable {
+    if (this.rawTable.length === 0) return new DataTable([])
     const transposed = this.rawTable[0].map((_x, i) => this.rawTable.map((y) => y[i]))
     return new DataTable(transposed)
   }

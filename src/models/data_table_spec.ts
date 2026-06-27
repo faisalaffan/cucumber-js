@@ -133,4 +133,19 @@ describe('DataTable', () => {
       })
     })
   })
+
+  describe('empty table', () => {
+    describe('hashes', () => {
+      it('returns an empty array', () => {
+        expect(new DataTable([]).hashes()).to.eql([])
+      })
+    })
+
+    describe('transpose', () => {
+      it('returns an empty DataTable', () => {
+        expect(new DataTable([]).transpose().raw()).to.eql([])
+      })
+    })
+  })
+
 })
