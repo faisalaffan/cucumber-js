@@ -1,0 +1,6 @@
+{
+  "reporter": ["text", "json", "html", "lcov"],
+  "include": ["src/**"],
+  "exclude": ["src/**/*_spec.ts", "test/**", "features/**"],
+  "all": true
+}
