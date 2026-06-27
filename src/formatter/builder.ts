@@ -92,10 +92,6 @@ const FormatterBuilder = {
     }
   },
 
-  async loadFile(urlOrName: URL | string) {
-    return await import(urlOrName.toString())
-  },
-
   resolveConstructor(ImportedCode: any) {
     if (doesNotHaveValue(ImportedCode)) {
       return null
