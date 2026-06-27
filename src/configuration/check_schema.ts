@@ -27,6 +27,7 @@ const schema = yup.object().shape({
     .noUnknown(false),
   import: yup.array().of(yup.string()),
   language: yup.string().oneOf(Object.keys(dialects)),
+  loader: yup.array().of(yup.string()),
   name: yup.array().of(yup.string()),
   order: yup.string().matches(/^random:.*|random|defined$/),
   paths: yup.array().of(yup.string()),
@@ -38,6 +39,7 @@ const schema = yup.object().shape({
   requireModule: yup.array().of(yup.string()),
   retry: yup.number().integer().min(0),
   retryTagFilter: yup.string(),
+  shard: yup.string().matches(/^\d+\/\d+$/),
   strict: yup.boolean(),
   tags: yup.string(),
   workerOptions: yup.object({
