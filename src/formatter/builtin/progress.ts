@@ -5,7 +5,7 @@ import { resolveTerminalOptions } from './resolve_terminal_options'
 
 export default {
   type: 'formatter',
-  formatter({ on, stream, options }) {
+  formatter({ on, stream, options, logger }) {
     const printer = new ProgressPrinter({
       stream,
       options: {
@@ -13,6 +13,12 @@ export default {
         summarise: true,
       },
     })
-    on('message', (envelope) => printer.update(envelope))
+    on('message', (envelope) => {
+      try {
+        printer.update(envelope)
+      } catch (error) {
+        logger.error('Failed to update progress formatter:', error)
+      }
+    })
   },
 } satisfies FormatterPlugin<FormatOptions>

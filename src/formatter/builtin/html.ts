@@ -10,7 +10,7 @@ interface Options {
 
 export default {
   type: 'formatter',
-  formatter({ on, options, write, directory }) {
+  formatter({ on, options, write, directory, logger }) {
     if (!directory && options.externalAttachments) {
       throw new Error('Unable to externalise attachments when formatter is not writing to a file')
     }
@@ -21,9 +21,19 @@ export default {
     const htmlStream = new CucumberHtmlStream()
     externaliseStream.pipe(htmlStream)
     on('message', (message) => {
-      externaliseStream.write(message)
+      try {
+        externaliseStream.write(message)
+      } catch (error) {
+        logger.error('Failed to write message in HTML formatter:', error)
+      }
     })
-    htmlStream.on('data', (chunk) => write(chunk))
+    htmlStream.on('data', (chunk) => {
+      try {
+        write(chunk)
+      } catch (error) {
+        logger.error('Failed to write HTML chunk:', error)
+      }
+    })
 
     return async () => {
       externaliseStream.end()
