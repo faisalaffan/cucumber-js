@@ -14,7 +14,7 @@ export function makeEnvironment(provided: IRunEnvironment): UsableEnvironment {
     provided
   )
   const logger = new ConsoleLogger(fullEnvironment.stderr, fullEnvironment.debug)
-  logger.debug('Resolved environment:', fullEnvironment)
+  logger.debug('Resolved environment keys:', Object.keys(fullEnvironment))
   return {
     ...fullEnvironment,
     logger: logger,
