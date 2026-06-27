@@ -15,7 +15,19 @@ export async function resolveImplementation(
       specifier = fromBuiltin
     }
   }
-  const imported = await importCode(specifier, cwd)
+  let imported: any
+  try {
+    imported = await importCode(specifier, cwd)
+  } catch (err) {
+    const causeCode = err instanceof Error ? (err as any).cause?.code : undefined
+    if (causeCode === 'ERR_MODULE_NOT_FOUND') {
+      throw new Error(
+        `Cannot find formatter module '${specifier}'. If you are using a built-in formatter, make sure its corresponding package is installed. For example, for the 'junit' formatter: npm install @cucumber/junit-xml-formatter`,
+        { cause: err }
+      )
+    }
+    throw err
+  }
   const found = findClassOrPlugin(imported)
   if (!found) {
     throw new Error(`${specifier} does not export a function/class`)
